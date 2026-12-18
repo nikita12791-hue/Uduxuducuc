@@ -4,6 +4,8 @@ import { ControlDock } from './components/ControlDock';
 import { SettingsModal } from './components/SettingsModal';
 import { CityMapModal } from './components/CityMapModal';
 import { MetroMapModal } from './components/MetroMapModal';
+import { SmartphoneModal } from './components/SmartphoneModal';
+import { Smartphone } from 'lucide-react';
 import { kyivAudio, RADIO_STATIONS } from './audio/kyivAudio';
 import {
   DEFAULT_GAME_SETTINGS,
@@ -254,6 +256,27 @@ const INITIAL_HUD: SceneHudState = {
   quests: [],
   activeQuestTarget: [14.8, 2.4],
   webglError: false,
+  autoTimeCycle: false,
+  dateSubtitle: null,
+  isParachuting: false,
+  canParachute: false,
+  isFlyingBalloon: false,
+  canBoardBalloon: false,
+  balloonAltitudeM: 0,
+  nearGlobusActivity: null,
+  arcadeScore: 0,
+  bowlingStrikes: 0,
+  nearIntercityBoard: false,
+  isRidingIntercity: false,
+  nearKaraoke: false,
+  karaokeScore: 0,
+  nearBilliard: false,
+  billiardScore: 0,
+  nearFlowerShop: false,
+  nearTsumLift: false,
+  tsumFloor: 1,
+  savedPhotos: [],
+  phoneMessages: [],
 };
 
 export default function App() {
@@ -265,6 +288,7 @@ export default function App() {
   const [showSettings, setShowSettings] = useState(false);
   const [showCityMap, setShowCityMap] = useState(false);
   const [showMetroMap, setShowMetroMap] = useState(false);
+  const [showPhone, setShowPhone] = useState(false);
 
   const joystickRef = useRef({ x: 0, y: 0, sprint: false, pedalThrottle: 0 });
   const actionsRef = useRef<ViewportActions | null>(null);
@@ -291,6 +315,11 @@ export default function App() {
         setShowSettings(false);
         setShowCityMap(false);
         setShowMetroMap(false);
+        setShowPhone(false);
+        return;
+      }
+      if (e.code === 'KeyU') {
+        setShowPhone((v) => !v);
         return;
       }
       if (e.code === 'KeyM') {
@@ -757,7 +786,9 @@ export default function App() {
         soundEnabled={soundEnabled}
         joystickRef={joystickRef}
         onToggleTimeOfDay={() =>
-          setTimeOfDay((t) => (t === 'dusk' ? 'day' : 'dusk'))
+          setTimeOfDay((t) =>
+            t === 'morning' ? 'day' : t === 'day' ? 'dusk' : t === 'dusk' ? 'night' : 'morning',
+          )
         }
         onTogglePerspective={() =>
           setPerspective((p) => (p === 'first' ? 'third' : 'first'))
@@ -910,6 +941,116 @@ export default function App() {
         onRideMetroTrain={handleRideMetroTrain}
         onTeleportStation={handleTeleport}
       />
+
+      <SmartphoneModal
+        open={showPhone}
+        onClose={() => setShowPhone(false)}
+        hud={hud}
+        timeOfDay={timeOfDay}
+        onSetTimeOfDay={setTimeOfDay}
+        onToggleAutoTimeCycle={() => actionsRef.current?.toggleAutoTimeCycle()}
+        onSetWeatherMode={() => actionsRef.current?.cycleWeather()}
+        onSendPhoneMessage={(txt) => actionsRef.current?.sendPhoneMessage(txt)}
+        onInviteNastyaDate={() => actionsRef.current?.inviteNastyaHome()}
+        onCallTaxi={(dest) => actionsRef.current?.teleportTo(dest)}
+        onOpenCityMap={() => setShowCityMap(true)}
+        onOpenMetroMap={() => setShowMetroMap(true)}
+        onTakeSnapshot={() => actionsRef.current?.takePhoneSnapshot()}
+      />
+
+      {/* Quick Smartphone Trigger Button */}
+      <button
+        type="button"
+        onClick={() => setShowPhone(true)}
+        className="fixed right-3 top-20 z-30 flex items-center gap-1.5 rounded-xl border border-sky-400/40 bg-slate-900/90 px-3 py-2 text-xs font-bold text-white shadow-lg hover:bg-slate-800 cursor-pointer"
+        title="Смартфон Никиты (U)"
+      >
+        <Smartphone className="h-4 w-4 text-sky-400" />
+        <span className="hidden sm:inline">Телефон (U)</span>
+      </button>
+
+      {/* Date Voiceover Subtitle Bar */}
+      {hud.dateSubtitle && (
+        <div className="pointer-events-none fixed bottom-24 left-1/2 z-30 max-w-lg -translate-x-1/2 rounded-2xl border border-amber-400/40 bg-slate-950/90 px-4 py-2 text-center shadow-xl">
+          <div className="text-[10px] font-bold uppercase tracking-wider text-amber-400">
+            {hud.dateSubtitle.speaker}
+          </div>
+          <div className="text-xs font-medium text-white sm:text-sm">{hud.dateSubtitle.text}</div>
+        </div>
+      )}
+
+      {/* Contextual Action Buttons for New Activities */}
+      <div className="fixed bottom-28 right-3 z-30 flex flex-col gap-2">
+        {(hud.canParachute || hud.isParachuting) && (
+          <button
+            type="button"
+            onClick={() => actionsRef.current?.toggleParachute()}
+            className="rounded-xl border border-sky-400/50 bg-sky-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-sky-500 cursor-pointer"
+          >
+            {hud.isParachuting ? 'Сложить парашют' : '🪂 Прыжок с парашютом'}
+          </button>
+        )}
+        {(hud.canBoardBalloon || hud.isFlyingBalloon) && (
+          <button
+            type="button"
+            onClick={() => actionsRef.current?.toggleBalloonFlight()}
+            className="rounded-xl border border-amber-400/50 bg-amber-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg hover:bg-amber-400 cursor-pointer"
+          >
+            {hud.isFlyingBalloon
+              ? `Посадка (${hud.balloonAltitudeM} м)`
+              : '🎈 Лететь на воздушном шаре'}
+          </button>
+        )}
+        {hud.nearGlobusActivity && (
+          <button
+            type="button"
+            onClick={() => actionsRef.current?.triggerGlobusActivity()}
+            className="rounded-xl border border-pink-400/50 bg-pink-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-pink-500 cursor-pointer"
+          >
+            {hud.nearGlobusActivity === 'bowling'
+              ? '🎳 Бросить шар (Боулинг)'
+              : hud.nearGlobusActivity === 'arcade'
+                ? '🕹 Играть на автомате'
+                : '🎬 Смотреть кино'}
+          </button>
+        )}
+        {(hud.nearIntercityBoard || hud.isRidingIntercity) && (
+          <button
+            type="button"
+            onClick={() => actionsRef.current?.toggleIntercityRide()}
+            className="rounded-xl border border-blue-400/50 bg-blue-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-blue-500 cursor-pointer"
+          >
+            {hud.isRidingIntercity ? 'Выйти на Перон №1' : '🚄 Сесть на «Інтерсіті+»'}
+          </button>
+        )}
+        {hud.nearKaraoke && (
+          <button
+            type="button"
+            onClick={() => actionsRef.current?.triggerKaraoke()}
+            className="rounded-xl border border-fuchsia-400/50 bg-fuchsia-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-fuchsia-500 cursor-pointer"
+          >
+            🎤 Спеть в караоке
+          </button>
+        )}
+        {hud.nearBilliard && (
+          <button
+            type="button"
+            onClick={() => actionsRef.current?.triggerBilliard()}
+            className="rounded-xl border border-emerald-400/50 bg-emerald-600 px-3.5 py-2 text-xs font-bold text-white shadow-lg hover:bg-emerald-500 cursor-pointer"
+          >
+            🎱 Удар в бильярде
+          </button>
+        )}
+        {hud.nearTsumLift && (
+          <button
+            type="button"
+            onClick={() => actionsRef.current?.cycleTsumLift()}
+            className="rounded-xl border border-yellow-400/50 bg-yellow-500 px-3.5 py-2 text-xs font-bold text-slate-950 shadow-lg hover:bg-yellow-400 cursor-pointer"
+          >
+            🛗 Лифт ЦУМ ({hud.tsumFloor}/3 эт.)
+          </button>
+        )}
+      </div>
     </main>
   );
 }

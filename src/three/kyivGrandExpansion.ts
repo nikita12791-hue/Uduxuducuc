@@ -1037,24 +1037,39 @@ export function buildKyivGrandExpansion(
   addLanternPost(bessGrp, -0.2, 0, -268.5, 20);
   addLanternPost(bessGrp, -0.2, 0, -281.5, 20);
 
-  // Farmer stalls inside Bessarabka
+  // Expanded interior farmer stalls inside Bessarabka vaulted hall
   const stallMat = makeSignMat(textures.bessarabkaStallSign, 0.48);
   [
     [-21, -280],
     [-9, -280],
     [-21, -270],
-  ].forEach(([sx, sz]) => {
+    [-9, -270],
+    [-15, -283.5],
+  ].forEach(([sx, sz], idx) => {
     const counter = new THREE.Mesh(track(new THREE.BoxGeometry(4.2, 1.25, 2.0)), stallMat);
     counter.position.set(sx, 0.62, sz);
     const canopy = new THREE.Mesh(track(new THREE.BoxGeometry(4.6, 0.25, 2.4)), brickMat);
     canopy.position.set(sx, 2.8, sz);
-    bessGrp.add(counter, canopy);
+    const crateCol = idx % 3 === 0 ? 0xf59e0b : idx % 3 === 1 ? 0xef4444 : 0x22c55e;
+    const crate = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.4, 0.36, 0.9)),
+      track(new THREE.MeshStandardMaterial({ color: crateCol, roughness: 0.72 })),
+    );
+    crate.position.set(sx - 1.0, 1.42, sz);
+    const crate2 = new THREE.Mesh(
+      track(new THREE.BoxGeometry(1.4, 0.36, 0.9)),
+      track(new THREE.MeshStandardMaterial({ color: 0xfacc15, roughness: 0.7 })),
+    );
+    crate2.position.set(sx + 1.0, 1.42, sz);
+    bessGrp.add(counter, canopy, crate, crate2);
     colliders.push({ minX: sx - 2.2, maxX: sx + 2.2, minZ: sz - 1.1, maxZ: sz + 1.1 });
   });
   const besMerchant = createNpcPerson({ coatColor: 0x15803d, apronColor: 0xf8fafc, hatColor: 0x1f2937, hairColor: 0x92400e });
   besMerchant.group.position.set(-21, 0.12, -277.8);
-  disposables.push(besMerchant);
-  bessGrp.add(besMerchant.group);
+  const besMerchant2 = createNpcPerson({ coatColor: 0xb91c1c, apronColor: 0xfef3c7, hatColor: 0x334155, hairColor: 0x78350f });
+  besMerchant2.group.position.set(-9, 0.12, -277.8);
+  disposables.push(besMerchant, besMerchant2);
+  bessGrp.add(besMerchant.group, besMerchant2.group);
   registerLight(-15, 11.2, -275, 0xfef3c7, 2.8, 28, 1.3, 1.6);
 
   shopZones.push({

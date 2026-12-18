@@ -1,4 +1,4 @@
-export type TimeOfDay = 'dusk' | 'day';
+export type TimeOfDay = 'morning' | 'day' | 'dusk' | 'night';
 export type CameraPerspective = 'first' | 'third';
 
 export type LocationId =
@@ -78,7 +78,38 @@ export type LocationId =
   | 'airport_boryspil'
   | 'metro_zhuliany'
   | 'metro_boryspil'
-  | 'helipad';
+  | 'helipad'
+  | 'obolon'
+  | 'park_natalka'
+  | 'metro_obolon'
+  | 'podil_karaoke'
+  | 'metro_tarasa_shevchenka'
+  | 'tsum'
+  | 'tsum_rooftop'
+  | 'metro_teatralna'
+  | 'house_chimeras'
+  | 'metro_lypky'
+  | 'metro_bessarabska'
+  | 'botanical_garden'
+  | 'metro_vydubychi'
+  | 'feofania'
+  | 'metro_ipodrom'
+  | 'osokorky'
+  | 'paton_bridge'
+  | 'metro_osokorky'
+  | 'hot_air_balloon'
+  | 'tec_5'
+  | 'podilsk_bridge'
+  | 'troieshchyna'
+  | 'metro_troieshchyna'
+  | 'art_zavod'
+  | 'metro_art_zavod'
+  | 'kyiv_sea'
+  | 'metro_vyshgorod'
+  | 'mezhyhirya'
+  | 'zamkova_hora'
+  | 'muromets_xpark'
+  | 'mamayeva_sloboda';
 
 export type SkiGearMode = 'none' | 'snowboard' | 'ski';
 export type PlaneFlightStage =
@@ -132,7 +163,18 @@ export type MetroStationId =
   | 'vokzalna'
   | 'zoo'
   | 'zhuliany'
-  | 'boryspil';
+  | 'boryspil'
+  | 'obolon'
+  | 'tarasa_shevchenka'
+  | 'teatralna'
+  | 'lypky'
+  | 'bessarabska'
+  | 'vydubychi'
+  | 'ipodrom'
+  | 'osokorky'
+  | 'vyshgorod'
+  | 'troieshchyna'
+  | 'art_zavod';
 export type NeonColorId = 'none' | 'cyan' | 'rose' | 'amber' | 'emerald';
 export type NastyaGiftId = 'roses' | 'bear' | 'scarf';
 export type PhotoFilterId = 'clean' | 'film' | 'golden' | 'vintage';
@@ -460,6 +502,28 @@ export interface SceneHudState {
   quests: QuestHudItem[];
   activeQuestTarget: [number, number] | null;
   webglError: boolean;
+  // Grand Winter Kyiv Expansion
+  autoTimeCycle: boolean;
+  dateSubtitle: { speaker: string; text: string } | null;
+  isParachuting: boolean;
+  canParachute: boolean;
+  isFlyingBalloon: boolean;
+  canBoardBalloon: boolean;
+  balloonAltitudeM: number;
+  nearGlobusActivity: 'arcade' | 'bowling' | 'cinema' | null;
+  arcadeScore: number;
+  bowlingStrikes: number;
+  nearIntercityBoard: boolean;
+  isRidingIntercity: boolean;
+  nearKaraoke: boolean;
+  karaokeScore: number;
+  nearBilliard: boolean;
+  billiardScore: number;
+  nearFlowerShop: boolean;
+  nearTsumLift: boolean;
+  tsumFloor: 1 | 2 | 3;
+  savedPhotos: { id: string; dataUrl: string; label: string; timeLabel: string }[];
+  phoneMessages: { id: string; from: 'nikita' | 'nastya'; text: string; time: string }[];
 }
 
 export type LandmarkCategory =
@@ -496,6 +560,11 @@ export interface SavedProgressV1 {
   activeGarageCarId?: string;
   nastyaAffection?: number;
   skiGateScore?: number;
+  arcadeScore?: number;
+  bowlingStrikes?: number;
+  karaokeScore?: number;
+  billiardScore?: number;
+  autoTimeCycle?: boolean;
 }
 
 export interface PlayerInputState {

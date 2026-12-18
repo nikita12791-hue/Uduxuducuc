@@ -89,6 +89,57 @@ export const LANDMARKS: LandmarkPoint[] = [
   { id: 'airport_boryspil', label: 'Аеродром Бориспіль (KBP)', position: [274.0, 0, 186.0], yaw: -Math.PI * 0.5 },
   { id: 'metro_zhuliany', label: 'Метро Жуляни (IEV)', position: [-259.0, 4.5, -238.0], yaw: -Math.PI * 0.5 },
   { id: 'metro_boryspil', label: 'Метро Бориспіль (KBP)', position: [262.0, 4.5, 232.6], yaw: 0 },
+  { id: 'obolon', label: 'Оболонська набережна', position: [44.0, 0, 496.0], yaw: -Math.PI * 0.5 },
+  { id: 'park_natalka', label: 'Парк «Наталка»', position: [82.0, 0, 482.0], yaw: 0 },
+  { id: 'hot_air_balloon', label: 'Повітряна куля', position: [82.0, 0, 512.0], yaw: 0 },
+  { id: 'metro_obolon', label: 'Метро Оболонь', position: [43.3, 9.15, 496.0], yaw: -Math.PI * 0.5 },
+  { id: 'podil_karaoke', label: 'Караоке & Більярд', position: [-50.5, 0, 305.0], yaw: -Math.PI * 0.5 },
+  { id: 'metro_tarasa_shevchenka', label: 'Метро Т. Шевченка', position: [-92.0, 4.5, 302.3], yaw: 0 },
+  { id: 'tsum', label: 'ЦУМ на Хрещатику', position: [-12.5, 0, -301.5], yaw: -Math.PI * 0.5 },
+  { id: 'tsum_rooftop', label: 'ЦУМ · Тераса на даху', position: [-24.0, 10.6, -301.5], yaw: 0 },
+  { id: 'metro_teatralna', label: 'Метро Театральна', position: [-65.7, 4.5, -242.0], yaw: Math.PI * 0.5 },
+  { id: 'house_chimeras', label: 'Будинок з химерами', position: [18.0, 0, -288.0], yaw: Math.PI },
+  { id: 'metro_lypky', label: 'Метро Липки', position: [76.0, 6.65, -208.3], yaw: Math.PI },
+  { id: 'metro_bessarabska', label: 'Метро Бессарабська', position: [-49.7, 4.5, -298.0], yaw: Math.PI * 0.5 },
+  { id: 'botanical_garden', label: 'Ботсад ім. Гришко', position: [104.0, 0, -422.0], yaw: Math.PI },
+  { id: 'metro_vydubychi', label: 'Метро Видубичі', position: [104.0, 11.2, -401.7], yaw: 0 },
+  { id: 'feofania', label: 'Парк «Феофанія»', position: [-164.0, 0, -448.0], yaw: Math.PI },
+  { id: 'metro_ipodrom', label: 'Метро Іподром', position: [-162.0, 4.5, -427.7], yaw: 0 },
+  { id: 'paton_bridge', label: 'Міст Патона', position: [130.0, 2.6, -378.0], yaw: -Math.PI * 0.5 },
+  { id: 'osokorky', label: 'Осокорки · Позняки', position: [242.0, 0, -378.0], yaw: -Math.PI * 0.5 },
+  { id: 'metro_osokorky', label: 'Метро Осокорки', position: [248.0, 4.5, -394.3], yaw: Math.PI },
+  { id: 'tec_5', label: 'ТЕЦ-5 (Видубичі)', position: [334.0, 0.22, -530.0], yaw: Math.PI },
+  { id: 'podilsk_bridge', label: 'Подільсько-Воскресенський міст', position: [142.0, 3.2, 368.0], yaw: -Math.PI * 0.5 },
+  { id: 'troieshchyna', label: 'Троєщина (50 будинків)', position: [340.0, 0, 444.0], yaw: Math.PI },
+  { id: 'metro_troieshchyna', label: 'Метро Троєщина', position: [419.7, 6.65, 420.0], yaw: -Math.PI * 0.5 },
+  { id: 'art_zavod', label: 'Арт-завод Платформа', position: [462.0, 0.22, 286.0], yaw: -Math.PI * 0.5 },
+  { id: 'metro_art_zavod', label: 'Метро Арт-завод', position: [417.7, 6.65, 286.0], yaw: -Math.PI * 0.5 },
+  { id: 'kyiv_sea', label: 'Київське море · ГЕС & Маяк', position: [66.0, 0.45, 636.0], yaw: Math.PI },
+  { id: 'metro_vyshgorod', label: 'Метро Вишгород (ГЕС)', position: [120.0, 6.65, 582.3], yaw: 0 },
+  { id: 'mezhyhirya', label: 'Межигір’я · Галеон', position: [-214.0, 2.5, 686.0], yaw: -Math.PI * 0.5 },
+  { id: 'zamkova_hora', label: 'Замкова гора · Багаття', position: [-110.0, 22.2, 176.0], yaw: -Math.PI * 0.5 },
+  { id: 'muromets_xpark', label: 'Острів Муромець (X-Park)', position: [204.0, 0, 316.0], yaw: Math.PI },
+  { id: 'mamayeva_sloboda', label: 'Мамаєва Слобода', position: [-284.0, 0.08, 200.0], yaw: Math.PI * 0.5 },
+];
+
+const NEW_METRO_STATIONS: Array<{
+  trackX: number;
+  trackY: number;
+  trackZ: number;
+  axis: 'x' | 'z';
+  platSide: number;
+}> = [
+  { trackX: 47.0, trackY: 9.0, trackZ: 496.0, axis: 'z', platSide: -1 }, // obolon
+  { trackX: -92.0, trackY: 4.5, trackZ: 306.0, axis: 'x', platSide: -1 }, // tarasa_shevchenka
+  { trackX: -62.0, trackY: 4.5, trackZ: -242.0, axis: 'z', platSide: -1 }, // teatralna
+  { trackX: 76.0, trackY: 6.5, trackZ: -212.0, axis: 'x', platSide: 1 }, // lypky (moved north clear of Lavra hill!)
+  { trackX: -46.0, trackY: 4.5, trackZ: -298.0, axis: 'z', platSide: -1 }, // bessarabska
+  { trackX: 104.0, trackY: 11.2, trackZ: -398.0, axis: 'x', platSide: -1 }, // vydubychi
+  { trackX: -162.0, trackY: 4.5, trackZ: -424.0, axis: 'x', platSide: -1 }, // ipodrom
+  { trackX: 248.0, trackY: 4.5, trackZ: -398.0, axis: 'x', platSide: 1 }, // osokorky
+  { trackX: 120.0, trackY: 6.5, trackZ: 586.0, axis: 'x', platSide: -1 }, // vyshgorod (moved south clear of dam!)
+  { trackX: 416.0, trackY: 6.5, trackZ: 420.0, axis: 'z', platSide: 1 }, // troieshchyna
+  { trackX: 414.0, trackY: 6.5, trackZ: 286.0, axis: 'z', platSide: 1 }, // art_zavod
 ];
 
 export function bridgeHeightAt(x: number): number {
@@ -105,6 +156,233 @@ export function groundHeightAt(x: number, z: number, currentY = 0): number {
   // Pedestrian Bridge across the Dnieper (x: 33.0..149.2, z: 2.0..8.0)
   if (x >= 33.0 && x <= 149.2 && z >= 2.0 && z <= 8.0 && currentY > -1.0) {
     return bridgeHeightAt(x);
+  }
+
+  // Paton Bridge (separate iconic welded bridge connecting Right Bank & Left Bank Osokorky)
+  if (x >= 27.0 && x <= 235.0 && z >= -386.2 && z <= -369.8 && currentY > -1.0) {
+    if (x < 36.0) return THREE.MathUtils.clamp((x - 27.0) / 9.0, 0, 1) * 2.6;
+    if (x > 226.0) return THREE.MathUtils.clamp((235.0 - x) / 9.0, 0, 1) * 2.6;
+    return 2.6;
+  }
+
+  // Podilsk-Voskresensky Arched Bridge (Podil Quay x=34.5 <-> Troieshchyna x=249.5 along z=368, deck y=3.2 — clears Podil road x<=31.8!)
+  if (x >= 34.5 && x <= 249.5 && z >= 359.8 && z <= 376.2 && currentY > -1.0) {
+    if (x < 46.0) return THREE.MathUtils.clamp((x - 34.5) / 11.5, 0, 1) * 3.2;
+    if (x > 238.0) return THREE.MathUtils.clamp((249.5 - x) / 11.5, 0, 1) * 3.2;
+    return 3.2;
+  }
+
+  // Zamkova Hora Hilltop Overlook & 3 Wide 7.4m Paved Promenades (Podil E, Andriivskyi S, Zoo N!)
+  if (x >= -152.0 && x <= -64.0 && z >= 106.0 && z <= 238.0) {
+    // 1. East Grand Stone Promenade -> Podil / Kontraktova (x: -102 -> -66, z: 176)
+    if (z >= 172.0 && z <= 180.0 && x >= -102.5 && x <= -65.5) {
+      const tE = THREE.MathUtils.clamp((-66.0 - x) / 36.0, 0, 1);
+      return tE * 22.0 + 0.16;
+    }
+    // 2. South Wide Road -> Andriivskyi Uzviz (z: 160 -> 108, y: 22 -> 18)
+    if (x >= -122.0 && x <= -114.0 && z >= 107.5 && z <= 160.5) {
+      const tS = THREE.MathUtils.clamp((z - 108.0) / 52.0, 0, 1);
+      return 18.0 + tS * 4.0;
+    }
+    // 3. North Wide Stone Promenade -> Zoo / Politekhnichna (z: 192 -> 236, y: 22 -> 0)
+    if (x >= -122.0 && x <= -114.0 && z >= 191.5 && z <= 236.5) {
+      const tN = THREE.MathUtils.clamp((236.0 - z) / 44.0, 0, 1);
+      return tN * 22.0;
+    }
+    const dzh = Math.hypot(x + 118.0, z - 176.0);
+    if (dzh <= 16.5) return 22.0;
+    if (dzh < 34.0) return THREE.MathUtils.clamp((34.0 - dzh) / 17.5, 0, 1) * 22.0;
+  }
+
+  // Muromets X-Park Real 12m Ski & Tubing Hill + Integrated Chairlift (x: 160..194, z: 270..314)
+  if (x >= 159.5 && x <= 194.5 && z >= 269.5 && z <= 314.5) {
+    if (z <= 278.0) return 12.0;
+    const tSki = THREE.MathUtils.clamp((314.0 - z) / 36.0, 0, 1);
+    return tSki * 12.0;
+  }
+
+  // Kyiv Sea Breakwater Pier & Climbable Striped Lighthouse (center: 20, 692, balcony y=24.0)
+  {
+    const dlx = x - 20.0;
+    const dlz = z - 692.0;
+    const rLh = Math.hypot(dlx, dlz);
+    if (rLh <= 5.6) {
+      // Upper observation balcony deck ring (y = 24.0)
+      if (currentY >= 20.0 && rLh >= 1.8 && rLh <= 5.0) {
+        return 24.0;
+      }
+      // Wrap-around exterior spiral staircase rising 0.8 -> 24.0 over 2 full turns (starting at south pier angle PI/2)
+      if (rLh >= 2.6 && rLh <= 4.7) {
+        const rawAng = Math.atan2(dlz, dlx);
+        // Normalize angle relative to north pier entry (-PI/2) going counter-clockwise [0, 2*PI)
+        const norm = (rawAng + Math.PI * 0.5 + Math.PI * 4.0) % (Math.PI * 2.0);
+        // Two turns: turn 0 (0.8..12.4) and turn 1 (12.4..24.0)
+        const hTurn0 = 0.8 + (norm / (Math.PI * 2.0)) * 11.6;
+        const hTurn1 = 12.4 + (norm / (Math.PI * 2.0)) * 11.6;
+        if (Math.abs(currentY - hTurn1) < 2.6) return hTurn1;
+        if (Math.abs(currentY - hTurn0) < 2.6) return hTurn0;
+        if (currentY >= 22.0) return 24.0;
+      }
+      return 0.8;
+    }
+    if (x >= 16.0 && x <= 24.0 && z >= 609.0 && z <= 692.0 && currentY > -0.6) {
+      return 0.8;
+    }
+  }
+
+  // Vyshgorod Metro Shore Plaza -> Dam Crest Access Ramp (x: 116.5..123.5, z: 586.5..603.5, y: 0 -> 8.2)
+  if (x >= 116.4 && x <= 123.6 && z >= 586.5 && z <= 603.5 && currentY >= -0.6) {
+    const tDr = THREE.MathUtils.clamp((z - 586.5) / 17.0, 0, 1);
+    const rampY = tDr * 8.2;
+    if (Math.abs(currentY - rampY) < 2.2) return rampY;
+  }
+
+  // Kyiv Sea Dam Deck (z: 603..617, x: -180..210, y=8.2), West & East Land Ramp Abutments & Sunset Pier
+  if (x >= -224.0 && x < -180.0 && z >= 603.0 && z <= 617.0 && currentY >= 1.5) {
+    const tWr = THREE.MathUtils.clamp((x + 224.0) / 44.0, 0, 1);
+    return 2.5 + tWr * (8.2 - 2.5);
+  }
+  if (x > 210.0 && x <= 266.0 && z >= 603.0 && z <= 617.0 && currentY >= -0.6) {
+    const tEr = THREE.MathUtils.clamp((266.0 - x) / 56.0, 0, 1);
+    const rampY = tEr * 8.2;
+    if (Math.abs(currentY - rampY) < 3.0) return rampY;
+  }
+  // NOTE: currentY >= 5.5 ensures no accidental snap-teleport when walking near ground level south of the dam!
+  if (x >= -180.0 && x <= 210.0 && z >= 603.0 && z <= 617.0 && currentY >= 5.5) {
+    return 8.2;
+  }
+  if (x >= 53.0 && x <= 79.0 && z >= 624.0 && z <= 640.0 && currentY > -0.5) {
+    return 0.42;
+  }
+
+  // Mezhyhirya Raised Terrace (y = 2.5m), Ramp & Galleon Gangway
+  if (x >= -206.0 && x <= -186.0 && z >= 583.0 && z <= 605.0 && currentY > -0.5) {
+    const tMr = THREE.MathUtils.clamp((z - 583.0) / 22.0, 0, 1);
+    return tMr * 2.5;
+  }
+  if (x >= -360.0 && x <= -176.0 && z >= 604.0 && z <= 772.0 && currentY > -0.5) {
+    return 2.5;
+  }
+  if (x >= -181.0 && x <= -160.0 && z >= 693.5 && z <= 698.5 && currentY > -0.5) {
+    return 2.5;
+  }
+
+  // TEC-5 Raised Concrete Yard & Adjacent ЖК «Видубицький» (x: 292..486, z: -636..-520, top y = 0.22)
+  if (x >= 292.0 && x <= 486.0 && z >= -636.0 && z <= -520.0 && currentY > -0.6) {
+    return 0.22;
+  }
+
+  // ТРЦ «РайON» (Troieshchyna) Walkable 2-Story Interior, Escalator & 2F Food Court (x: 321..359, z: 410..434)
+  if (x >= 321.0 && x <= 359.0 && z >= 410.0 && z <= 434.0 && currentY >= -0.4) {
+    // Indoor escalator ramp along east side (x: 351..356, z: 428 -> 415, y: 0.3 -> 5.4)
+    if (x >= 351.0 && x <= 356.2 && z >= 415.0 && z <= 428.0) {
+      const tEsc = THREE.MathUtils.clamp((428.0 - z) / 13.0, 0, 1);
+      const escY = 0.3 + tEsc * 5.1;
+      if (Math.abs(currentY - escY) < 2.2) return escY;
+    }
+    // 2F Mezzanine Deck (back z: 410..419.5 OR west x: 321..328.8)
+    if (currentY >= 3.8 && (z <= 419.6 || x <= 328.8)) {
+      return 5.4;
+    }
+    return 0.3;
+  }
+
+  // Art-Zavod Platforma Raised Courtyard & Metro Entry Promenade (top y = 0.22)
+  if (
+    ((x >= 425.0 && x <= 535.0 && z >= 219.0 && z <= 321.0) ||
+      (x >= 416.0 && x <= 436.0 && z >= 278.0 && z <= 294.0)) &&
+    currentY > -0.6
+  ) {
+    return 0.22;
+  }
+
+  // TSUM Multi-Floor Atrium & Rooftop Terrace (moved off road: x: -35..-13, z: -312..-291)
+  if (x >= -35.0 && x <= -13.0 && z >= -312.0 && z <= -291.0) {
+    if (currentY >= 8.2) return 10.6;
+    if (currentY >= 3.2) return 5.35;
+    return 0.25;
+  }
+
+  // Park Feofania Wooden Pond Bridge (x: -179..-149, z: -470.5..-465.5)
+  if (x >= -179.0 && x <= -149.0 && z >= -470.5 && z <= -465.5 && currentY > -0.5) {
+    return 0.92;
+  }
+
+  // Obolon Lighthouse Pier (x: 125..151, z: 511..517)
+  if (x >= 125.0 && x <= 151.0 && z >= 511.0 && z <= 517.0 && currentY > -0.6) {
+    return 0.38;
+  }
+
+  // New Elevated Metro Station Platforms, Landings & Walkable Stair Ramps (8 stations)
+  for (const st of NEW_METRO_STATIONS) {
+    const deckY = st.trackY - 0.05;
+    const rampLen = Math.max(12.0, deckY * 2.1);
+    const pX = st.axis === 'z' ? st.trackX + st.platSide * 3.7 : st.trackX;
+    const pZ = st.axis === 'x' ? st.trackZ + st.platSide * 3.7 : st.trackZ;
+
+    // Platform deck (when already up near deck level)
+    if (currentY >= Math.min(2.2, deckY - 1.8)) {
+      if (st.axis === 'z') {
+        if (x >= pX - 2.6 && x <= pX + 2.6 && z >= pZ - 10.4 && z <= pZ + 10.4) return deckY + 0.18;
+      } else {
+        if (x >= pX - 10.4 && x <= pX + 10.4 && z >= pZ - 2.6 && z <= pZ + 2.6) return deckY + 0.18;
+      }
+    }
+
+    // Top landing linking staircase to platform deck
+    const landX = st.axis === 'z' ? pX + st.platSide * 2.1 : pX + rampLen * 0.5;
+    const landZ = st.axis === 'z' ? pZ + rampLen * 0.5 : pZ + st.platSide * 2.1;
+    const landHalfX = st.axis === 'z' ? 2.6 : 2.6;
+    const landHalfZ = st.axis === 'z' ? 2.6 : 2.6;
+    if (
+      currentY >= deckY - 1.8 &&
+      x >= landX - landHalfX &&
+      x <= landX + landHalfX &&
+      z >= landZ - landHalfZ &&
+      z <= landZ + landHalfZ
+    ) {
+      return deckY + 0.18;
+    }
+
+    // Walkable staircase ramp rising from y=0 straight up to deckY
+    if (st.axis === 'z') {
+      const sx = pX + st.platSide * 3.8;
+      const zMin = pZ - rampLen * 0.5;
+      const zMax = pZ + rampLen * 0.5;
+      if (x >= sx - 2.15 && x <= sx + 2.15 && z >= zMin - 0.5 && z <= zMax + 0.5) {
+        const t = THREE.MathUtils.clamp((z - zMin) / rampLen, 0, 1);
+        const stairY = deckY * t + 0.18;
+        if (Math.abs(currentY - stairY) < 2.2) {
+          return stairY;
+        }
+      }
+    } else {
+      const sz = pZ + st.platSide * 3.8;
+      const xMin = pX - rampLen * 0.5;
+      const xMax = pX + rampLen * 0.5;
+      if (z >= sz - 2.15 && z <= sz + 2.15 && x >= xMin - 0.5 && x <= xMax + 0.5) {
+        const t = THREE.MathUtils.clamp((x - xMin) / rampLen, 0, 1);
+        const stairY = deckY * t + 0.18;
+        if (Math.abs(currentY - stairY) < 2.2) {
+          return stairY;
+        }
+      }
+    }
+  }
+
+  // Walkable 2-Story ТРЦ «Рівер Молл · Осокорки» (x: 256..280, z: -422..-402)
+  if (x >= 256.2 && x <= 279.8 && z >= -421.8 && z <= -402.2) {
+    // Indoor Escalator / Stair Ramp along East wall (x: 274.2..278.4, z: -408 -> -420.5, y: 0.25 -> 5.2)
+    if (x >= 274.0 && x <= 278.6 && z >= -421.0 && z <= -407.6 && currentY < 6.4) {
+      const et = THREE.MathUtils.clamp((-408.0 - z) / 12.5, 0, 1);
+      const ey = 0.25 + et * 4.95;
+      if (Math.abs(currentY - ey) < 2.1) return ey;
+    }
+    // 2F Mezzanine Decks overlooking the central atrium fountain
+    if (currentY >= 3.8 && (z <= -414.4 || (x <= 262.2 && z <= -402.6))) {
+      return 5.38;
+    }
+    return 0.27;
   }
 
   // Winter Cruise Ship "Каштан" & Boarding Gangway off River Port Waterfront Pier (x: 45.0..63.2, z: -28..-8)
@@ -522,6 +800,44 @@ export function groundHeightAt(x: number, z: number, currentY = 0): number {
     return 0;
   }
 
+  // Grounded South Outskirts: Park Feofania & Metro Ipodrom (FIX: prevents 26m floating plateau bug!)
+  if (currentY < 10.0 && x >= -248.0 && x <= -108.0 && z >= -550.0 && z <= -414.0) {
+    return 0;
+  }
+
+  // Enlarged 5x Botanical Garden (Hryshko) flat ground + Vydubychi Monastery overlook mound (164, -558)
+  if (currentY < 12.0 && x >= 12.0 && x <= 212.0 && z >= -616.0 && z <= -400.0) {
+    const distMon = Math.hypot(x - 164.0, z + 558.0);
+    if (distMon < 25.0) {
+      if (distMon <= 18.0) return 2.4;
+      const mt = THREE.MathUtils.clamp((25.0 - distMon) / 7.0, 0, 1);
+      return mt * 2.4;
+    }
+    return 0;
+  }
+
+  // Grounded New Outer Districts (prevents 26m hill fallback & air-spawns!)
+  if (currentY < 10.0 && x >= -130.0 && x <= -30.0 && z >= 274.0 && z <= 332.0) return 0; // Metro Tarasa Shevchenka & Podil Karaoke
+  if (currentY < 10.0 && x >= 56.0 && x <= 96.0 && z >= -226.0 && z <= -194.0) return 0; // Metro Lypky (north of Lavra hill!)
+  if (currentY < 10.0 && x >= -434.0 && x <= -174.0 && z >= 130.0 && z <= 270.0) return 0.08; // Relocated Mamayeva Sloboda + full city road!
+  if (currentY < 12.0 && x >= -206.0 && x <= -186.0 && z >= 583.0 && z <= 606.0) {
+    const tMr = THREE.MathUtils.clamp((z - 583.0) / 22.0, 0, 1);
+    return tMr * 2.5; // Mezhyhirya entry ramp
+  }
+  if (currentY < 12.0 && x >= -364.0 && x <= -175.0 && z >= 604.0 && z <= 776.0) return 2.5; // Raised Mezhyhirya terrace!
+  if (currentY < 14.0 && x >= -180.0 && x <= 210.0 && z >= 603.0 && z <= 617.0 && currentY >= 5.5) return 8.2; // Kyiv Dam crest road
+  if (currentY < 10.0 && x >= 80.0 && x <= 165.0 && z >= 565.0 && z <= 602.0) return 0; // Metro Vyshgorod flat shore plaza (south of dam!)
+  if (currentY < 10.0 && x >= 208.0 && x <= 448.0 && z >= 568.0 && z <= 654.0) return 0; // Dam east mainland shore connecting Troieshchyna
+  if (currentY < 10.0 && x >= -920.0 && x <= 880.0 && z >= 612.0 && z <= 1700.0) {
+    if (x >= 52.0 && x <= 80.0 && z >= 624.0 && z <= 640.0) return 0.42; // Vyshgorod pier
+    if (x >= 16.0 && x <= 24.0 && z >= 609.0 && z <= 696.0) return 0.8; // Lighthouse pier
+    return -0.35; // Vast Kyiv Sea open water
+  }
+  if (currentY < 10.0 && x >= 240.0 && x <= 544.0 && z >= 332.0 && z <= 594.0) return 0; // Troieshchyna
+  if (currentY < 10.0 && x >= 416.0 && x <= 540.0 && z >= 216.0 && z <= 326.0) return 0.22; // Art-Zavod Platforma
+  if (currentY < 10.0 && x >= 292.0 && x <= 486.0 && z >= -638.0 && z <= -508.0) return 0.22; // TEC-5 Vydubychi + ЖК «Видубицький»
+  if (currentY < 10.0 && x >= 146.0 && x <= 240.0 && z >= 262.0 && z <= 358.0) return 0; // Muromets X-Park
+
   if (z >= 50 || z <= -40) {
     if (x >= -84) return 0;
     const tWest = THREE.MathUtils.clamp((-84 - x) / 40, 0, 1);
@@ -562,6 +878,111 @@ export function getZoneInfo(
       inInterior: false,
       onBankRooftop: false,
     };
+  }
+
+  // New Kyiv Expansion Zones
+  if (x >= 34 && x <= 152 && z >= 458 && z <= 568) {
+    return {
+      name: Math.hypot(x - 82, z - 520) < 12 ? 'Повітряна куля · Парк «Наталка»' : 'Оболонська набережна · Парк «Наталка»',
+      elevation,
+      atWork: false,
+      inInterior: false,
+      onBankRooftop: false,
+    };
+  }
+  if (x >= -76 && x <= -52 && z >= 294 && z <= 316 && y < 7) {
+    return { name: 'Караоке & Більярд на Подолі', elevation, atWork: false, inInterior: true, onBankRooftop: false };
+  }
+  if (x >= -35 && x <= -13 && z >= -312 && z <= -291) {
+    return {
+      name: y >= 8 ? 'ЦУМ · Відкрита тераса на даху' : y >= 3 ? 'ЦУМ · 2 поверх (Бутіки)' : 'ЦУМ Київ · Скляний атріум',
+      elevation,
+      atWork: false,
+      inInterior: y < 8,
+      onBankRooftop: y >= 8,
+    };
+  }
+  if (x >= 6 && x <= 30 && z >= -314 && z <= -284 && y < 16) {
+    return {
+      name: 'Будинок з химерами · Липки',
+      elevation,
+      atWork: false,
+      inInterior: x >= 9.5 && x <= 26.5 && z >= -309.5 && z <= -294.5 && y < 12,
+      onBankRooftop: false,
+    };
+  }
+  if (x >= 16 && x <= 204 && z >= -610 && z <= -404) {
+    let botName = 'Ботанічний сад ім. Гришко';
+    let indoor = false;
+    if (Math.hypot(x - 104, z + 468) < 17.5) {
+      botName = 'Ботсад · Пальмова оранжерея';
+      indoor = true;
+    } else if (Math.hypot(x - 54, z + 482) < 12.2) {
+      botName = 'Ботсад · Оранжерея кактусів';
+      indoor = true;
+    } else if (Math.hypot(x - 154, z + 482) < 12.2) {
+      botName = 'Ботсад · Павільйон орхідей';
+      indoor = true;
+    } else if (Math.hypot(x - 58, z + 558) < 22) {
+      botName = 'Ботсад · Японський сад сакури';
+    } else if (Math.hypot(x - 164, z + 558) < 24) {
+      botName = 'Видубицький монастир · Оглядовий майданчик';
+    }
+    return {
+      name: botName,
+      elevation,
+      atWork: false,
+      inInterior: indoor,
+      onBankRooftop: false,
+    };
+  }
+  if (x >= -238 && x <= -110 && z >= -544 && z <= -426) {
+    return { name: 'Парк «Феофанія» · 3 озера & Собор', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= 32 && x <= 230 && z >= -388 && z <= -368 && y < 7) {
+    return { name: 'Міст Патона · Дніпро', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= 256 && x <= 280 && z >= -422 && z <= -402 && y < 10.5) {
+    return {
+      name: y >= 3.8 ? 'ТРЦ Рівер Молл · 2 поверх (Аркади & Кіно)' : 'ТРЦ Рівер Молл · 1 поверх (Маркет & Фонтан)',
+      elevation,
+      atWork: false,
+      inInterior: true,
+      onBankRooftop: false,
+    };
+  }
+  if (x >= 224 && x <= 448 && z >= -510 && z <= -286) {
+    return { name: 'Лівий берег · Осокорки / Позняки', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= 292 && x <= 386 && z >= -634 && z <= -524) {
+    return { name: 'ТЕЦ-5 · Видубичі', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= 34 && x <= 250 && z >= 358 && z <= 378 && y < 10) {
+    return { name: 'Подільсько-Воскресенський міст', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= 248 && x <= 526 && z >= 334 && z <= 590) {
+    return { name: 'Троєщина · 50 панельних будинків', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= 424 && x <= 538 && z >= 218 && z <= 324) {
+    return { name: 'Арт-завод Платформа · Фестивальний квартал', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= -364 && x <= -158 && z >= 604 && z <= 776) {
+    return { name: 'Межигір’я · Галеон & Лебеді', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (Math.hypot(x - 20, z - 692) <= 6.2 && y >= 18) {
+    return { name: 'Вишгородський маяк · Оглядовий балкон (24 м)', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (z >= 602) {
+    return { name: 'Київське море · Київська ГЕС', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= -152 && x <= -64 && z >= 106 && z <= 238) {
+    return { name: 'Замкова гора · Панорама Подолу', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= 146 && x <= 238 && z >= 262 && z <= 356) {
+    return { name: 'Острів Муромець · X-Park', elevation, atWork: false, inInterior: false, onBankRooftop: false };
+  }
+  if (x >= -430 && x <= -274 && z >= 132 && z <= 268) {
+    return { name: 'Мамаєва Слобода · Козацьке село', elevation, atWork: false, inInterior: false, onBankRooftop: false };
   }
 
   if (y >= 2.2 && y <= 8.0 && x >= -132.5 && x <= -125.5 && z >= -335.0 && z <= -317.0) {
@@ -1373,7 +1794,33 @@ export function resolvePlayerCollisions(
     const onOutskirtsLinkCar = x >= -54.0 && x <= -42.0 && z >= 408.0 && z <= 452.5;
     const onOutskirtsBlvdCar = x >= -216.0 && x <= 32.0 && z >= 440.0 && z <= 452.5;
     const onBoryspilRoadCar = x >= 220.0 && x <= 390.0 && z >= 179.0 && z <= 193.0;
-    if (onB1ParkingCar) {
+    const onPatonAndOsokorkyCar =
+      (x >= 27.0 && x <= 448.0 && z >= -386.5 && z <= -369.5) ||
+      (x >= 224.0 && x <= 448.0 && z >= -510.0 && z <= -286.0);
+    const onObolonRoadCar = x >= 26.0 && x <= 136.0 && z >= 444.0 && z <= 570.0;
+    const onPodilBridgeAndTroCar =
+      (x >= 28.0 && x <= 250.0 && z >= 359.5 && z <= 376.5) ||
+      (x >= 246.0 && x <= 518.0 && z >= 334.0 && z <= 586.0);
+    if (onPodilBridgeAndTroCar) {
+      if (x < 246.0) {
+        x = THREE.MathUtils.clamp(x, 28.0, 250.0);
+        z = THREE.MathUtils.clamp(z, 360.5, 375.5);
+      } else {
+        x = THREE.MathUtils.clamp(x, 246.0, 516.0);
+        z = THREE.MathUtils.clamp(z, 336.0, 584.0);
+      }
+    } else if (onPatonAndOsokorkyCar) {
+      if (x < 224.0) {
+        x = THREE.MathUtils.clamp(x, 27.0, 226.0);
+        z = THREE.MathUtils.clamp(z, -385.5, -370.5);
+      } else {
+        x = THREE.MathUtils.clamp(x, 224.0, 446.0);
+        z = THREE.MathUtils.clamp(z, -508.0, -288.0);
+      }
+    } else if (onObolonRoadCar) {
+      x = THREE.MathUtils.clamp(x, 26.0, 134.0);
+      z = THREE.MathUtils.clamp(z, 444.0, 568.0);
+    } else if (onB1ParkingCar) {
       if (z < 485.8) {
         x = THREE.MathUtils.clamp(x, -166.2, -160.8);
         z = THREE.MathUtils.clamp(z, 447.0, 487.0);
@@ -1558,8 +2005,49 @@ export function resolvePlayerCollisions(
       x < -83.5 &&
       ((x <= -176.0 && z >= 198.0 && z <= 286.0) ||
         (x > -176.0 && z >= 232.0 && z <= 256.0));
+    const onObolonWalk = x >= 24.0 && x <= 156.0 && z >= 442.0 && z <= 574.0;
+    const onKaraokeWalk = x >= -130.0 && x <= -30.0 && z >= 274.0 && z <= 332.0;
+    const onTsumWalk =
+      (x >= -74.0 && x <= -56.0 && z >= -260.0 && z <= -228.0) ||
+      (x >= -58.0 && x <= -10.0 && z >= -315.0 && z <= -286.0);
+    const onLypkyMetroWalk = x >= 56.0 && x <= 96.0 && z >= -226.0 && z <= -194.0;
+    const onChimerasWalk = x >= 2.0 && x <= 32.0 && z >= -318.0 && z <= -280.0;
+    const onBotanicalWalk = x >= 14.0 && x <= 208.0 && z >= -614.0 && z <= -396.0;
+    const onFeofaniaWalk = x >= -244.0 && x <= -108.0 && z >= -548.0 && z <= -416.0;
+    const onPatonWalk = x >= 27.0 && x <= 235.0 && z >= -388.0 && z <= -368.0;
+    const onOsokorkyWalk = x >= 220.0 && x <= 452.0 && z >= -514.0 && z <= -284.0;
+    const onTec5Walk = x >= 290.0 && x <= 488.0 && z >= -638.0 && z <= -508.0;
+    const onPodilBridgeWalk = x >= 31.0 && x <= 254.0 && z >= 358.0 && z <= 378.0;
+    const onTroieshchynaWalk = x >= 240.0 && x <= 544.0 && z >= 332.0 && z <= 654.0;
+    const onArtZavodWalk = x >= 406.0 && x <= 540.0 && z >= 216.0 && z <= 326.0;
+    const onKyivSeaWalk = x >= -230.0 && x <= 360.0 && z >= 565.0 && z <= 1100.0;
+    const onMezhyhiryaWalk = x >= -368.0 && x <= -156.0 && z >= 580.0 && z <= 780.0;
+    const onZamkovaWalk = x >= -152.0 && x <= -62.0 && z >= 104.0 && z <= 240.0;
+    const onMurometsWalk = x >= 146.0 && x <= 240.0 && z >= 262.0 && z <= 358.0;
+    const onMamayevaWalk = x >= -434.0 && x <= -172.0 && z >= 130.0 && z <= 270.0;
 
-    if (onTvTowerUpperDeck) {
+    if (
+      onObolonWalk ||
+      onKaraokeWalk ||
+      onTsumWalk ||
+      onLypkyMetroWalk ||
+      onChimerasWalk ||
+      onBotanicalWalk ||
+      onFeofaniaWalk ||
+      onPatonWalk ||
+      onOsokorkyWalk ||
+      onTec5Walk ||
+      onPodilBridgeWalk ||
+      onTroieshchynaWalk ||
+      onArtZavodWalk ||
+      onKyivSeaWalk ||
+      onMezhyhiryaWalk ||
+      onZamkovaWalk ||
+      onMurometsWalk ||
+      onMamayevaWalk
+    ) {
+      // Allow free walking inside all Kyiv expansion districts & bridges
+    } else if (onTvTowerUpperDeck) {
       const dxTv = x + 175.0;
       const dzTv = z - 355.0;
       const rTv = Math.hypot(dxTv, dzTv);
@@ -2116,15 +2604,16 @@ export function buildWorldTerrain(
     }),
   );
 
-  const farWestHill = new THREE.Mesh(track(new THREE.PlaneGeometry(654, 1180)), farGroundMat);
+  // Trimmed to z <= 604 so ZERO snow ground overlaps Kyiv Sea or Mezhyhirya Galleon harbor!
+  const farWestHill = new THREE.Mesh(track(new THREE.PlaneGeometry(654, 1124)), farGroundMat);
   farWestHill.rotation.x = -Math.PI / 2;
-  farWestHill.position.set(-293.0, -0.45, 70);
+  farWestHill.position.set(-293.0, -0.45, 42);
   farWestHill.receiveShadow = true;
   terrainGroup.add(farWestHill);
 
-  const farNorthGround = new THREE.Mesh(track(new THREE.PlaneGeometry(360, 340)), farGroundMat);
+  const farNorthGround = new THREE.Mesh(track(new THREE.PlaneGeometry(360, 260)), farGroundMat);
   farNorthGround.rotation.x = -Math.PI / 2;
-  farNorthGround.position.set(-130, -0.05, 515);
+  farNorthGround.position.set(-130, -0.05, 474);
   farNorthGround.receiveShadow = true;
   terrainGroup.add(farNorthGround);
 
@@ -2134,6 +2623,13 @@ export function buildWorldTerrain(
   boryspilGround.position.set(345, -0.04, 185);
   boryspilGround.receiveShadow = true;
   terrainGroup.add(boryspilGround);
+
+  // South Outskirts Snow Terrain grounding Park Feofania & horizon west of Dnieper
+  const farSouthGround = new THREE.Mesh(track(new THREE.PlaneGeometry(340, 260)), farGroundMat);
+  farSouthGround.rotation.x = -Math.PI / 2;
+  farSouthGround.position.set(-145, -0.42, -530);
+  farSouthGround.receiveShadow = true;
+  terrainGroup.add(farSouthGround);
 
   // 2. Main Podil & Poshtova Ploshcha cobbled base with tactile bump map (strictly west of embankment x = 34.4!)
   const plazaMat = track(
@@ -2751,14 +3247,15 @@ export function buildWorldTerrain(
   floes.computeBoundingSphere();
   terrainGroup.add(floes);
 
+  // Trimmed east distant bank (z: -145..200) so Art-Zavod Platforma (z>=218) & its metro station are 100% clear!
   const distantBank = new THREE.Mesh(
-    track(new THREE.BoxGeometry(50, 4.5, 480)),
+    track(new THREE.BoxGeometry(50, 4.5, 345)),
     farGroundMat,
   );
-  distantBank.position.set(435, -0.6, 95);
+  distantBank.position.set(435, -0.6, 28);
   terrainGroup.add(distantBank);
 
-  // Left-bank Kyiv skyline silhouette buildings east of Boryspil Airport
+  // Left-bank Kyiv skyline silhouette buildings east of Boryspil Airport (capped z <= 172, zero Art-Zavod overlap!)
   const skylineMat = track(
     new THREE.MeshStandardMaterial({
       map: textures.facadeBankGlass,
@@ -2769,7 +3266,7 @@ export function buildWorldTerrain(
       roughness: 0.6,
     }),
   );
-  for (let i = 0; i < 16; i++) {
+  for (let i = 0; i < 12; i++) {
     const h = 16 + ((i * 13) % 24);
     const w = 12 + ((i * 7) % 10);
     const b = new THREE.Mesh(track(new THREE.BoxGeometry(10, h, w)), skylineMat);

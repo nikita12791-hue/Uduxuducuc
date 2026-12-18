@@ -27,6 +27,8 @@ export interface KyivAerialAndNewDistrictsRig {
   isNearVdngIceRink: (pos: THREE.Vector3) => boolean;
   isNearVokzalnaMetroTrain: (pos: THREE.Vector3) => boolean;
   setVokzalnaTrainOffset: (offsetZ: number) => void;
+  isNearIntercityBoard: (pos: THREE.Vector3) => boolean;
+  getIntercityTrainZ: () => number;
   isNearZooMetroTrain: (pos: THREE.Vector3) => boolean;
   setZooTrainOffset: (offsetZ: number) => void;
 
@@ -845,12 +847,20 @@ export function buildKyivAerialAndNewDistricts(
   indoorTreeCone.position.set(-244.0, 3.2, -184.5);
   const indoorStar = new THREE.Mesh(track(new THREE.OctahedronGeometry(0.32, 0)), goldMat);
   indoorStar.position.set(-244.0, 5.6, -184.5);
-  [-184.0, -166.0].forEach((bz) => {
-    const bench = new THREE.Mesh(track(new THREE.BoxGeometry(1.2, 0.52, 4.0)), mats.warmWoodMat);
+  [-184.0, -178.0, -172.0, -166.0].forEach((bz) => {
+    const bench = new THREE.Mesh(track(new THREE.BoxGeometry(1.2, 0.52, 3.6)), mats.warmWoodMat);
     bench.position.set(-247.2, 0.26, bz);
     vokGrp.add(bench);
   });
-  vokGrp.add(ticketBooth, ticketTop, boardPanel, indoorTreeTrunk, indoorTreeCone, indoorStar);
+  // Luggage trolley inside waiting hall
+  const lugBase = new THREE.Mesh(track(new THREE.BoxGeometry(1.2, 0.18, 0.85)), darkIronMat);
+  lugBase.position.set(-239.0, 0.18, -172.0);
+  const lugBag = new THREE.Mesh(
+    track(new THREE.BoxGeometry(0.62, 0.72, 0.44)),
+    track(new THREE.MeshStandardMaterial({ color: 0xb91c1c, roughness: 0.55 })),
+  );
+  lugBag.position.set(-239.0, 0.62, -172.0);
+  vokGrp.add(ticketBooth, ticketTop, boardPanel, indoorTreeTrunk, indoorTreeCone, indoorStar, lugBase, lugBag);
   registerLight(-243.8, 8.2, -175, 0xfde68a, 2.6, 32, 1.2, 1.4);
 
   // Hollow Terminal Wing Colliders (Central corridor z: -181.2..-168.8 is wide open from plaza through concourse to Platform #1!)
@@ -1566,6 +1576,9 @@ export function buildKyivAerialAndNewDistricts(
     setVokzalnaTrainOffset: (offsetZ: number) => {
       vokzalnaMetro.trainGroup.position.z = -175.0 + offsetZ;
     },
+    isNearIntercityBoard: (pos: THREE.Vector3) =>
+      pos.y < 2.2 && pos.x >= -259.0 && pos.x <= -248.0 && pos.z >= -192.0 && pos.z <= -158.0,
+    getIntercityTrainZ: () => icMovingTrain.position.z,
     isNearZooMetroTrain: (pos: THREE.Vector3) =>
       pos.y >= 2.6 && pos.y <= 7.2 && pos.x >= -194.0 && pos.x <= -186.0 && pos.z >= 231.5 && pos.z <= 248.5,
     setZooTrainOffset: (offsetZ: number) => {

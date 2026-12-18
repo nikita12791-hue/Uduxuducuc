@@ -19,6 +19,11 @@ export interface MetroNetworkRig {
 export const UNIFIED_METRO_LOOP_ORDER: MetroStationId[] = [
   'universytet',
   'zoo',
+  'tarasa_shevchenka',
+  'obolon',
+  'vyshgorod',
+  'troieshchyna',
+  'art_zavod',
   'boryspil',
   'hydropark',
   'dnipro',
@@ -26,17 +31,28 @@ export const UNIFIED_METRO_LOOP_ORDER: MetroStationId[] = [
   'poshtova',
   'maidan',
   'khreshchatyk',
+  'lypky',
   'arsenalna',
+  'vydubychi',
+  'osokorky',
   'olimpiyska',
+  'bessarabska',
+  'teatralna',
   'vdng',
+  'ipodrom',
   'zhuliany',
   'vokzalna',
 ];
 
-// Single unbroken elevated, car-free railway viaduct loop connecting ALL 14 Kyiv Metro stations
+// Single unbroken elevated, car-free railway viaduct loop connecting ALL 22 Kyiv Metro stations
 const STATION_WORLD_TRACK_ANCHOR: Record<MetroStationId, [number, number, number]> = {
   universytet: [-206.0, 18.0, 110.5],
   zoo: [-196.0, 4.5, 240.0],
+  tarasa_shevchenka: [-92.0, 4.5, 306.0],
+  obolon: [47.0, 9.0, 496.0],
+  vyshgorod: [120.0, 6.5, 586.0],
+  troieshchyna: [416.0, 6.5, 420.0],
+  art_zavod: [414.0, 6.5, 286.0],
   boryspil: [262.0, 4.5, 237.6],
   hydropark: [163.0, 4.5, 237.6],
   dnipro: [47.0, 4.5, 223.0],
@@ -44,9 +60,15 @@ const STATION_WORLD_TRACK_ANCHOR: Record<MetroStationId, [number, number, number
   poshtova: [47.0, 4.5, 34.0],
   maidan: [47.0, 4.5, -156.0],
   khreshchatyk: [47.0, 4.5, -204.0],
+  lypky: [76.0, 6.5, -212.0],
   arsenalna: [104.2, 13.5, -284.0],
+  vydubychi: [104.0, 11.2, -398.0],
+  osokorky: [248.0, 4.5, -398.0],
   olimpiyska: [-64.2, 4.5, -345.0],
+  bessarabska: [-46.0, 4.5, -298.0],
+  teatralna: [-62.0, 4.5, -242.0],
   vdng: [-124.0, 4.5, -326.0],
+  ipodrom: [-162.0, 4.5, -424.0],
   zhuliany: [-254.0, 4.5, -238.0],
   vokzalna: [-198.0, 4.5, -175.0],
 };
@@ -86,6 +108,10 @@ function shouldSkipViaductPier(x: number, z: number): boolean {
   // Clear Boryspil causeway road & north promenade (x: 218..296, z: 176..234)
   if (x >= 218.0 && x <= 296.0 && z >= 176.0 && z <= 198.0) return true;
   if (x >= 254.0 && x <= 278.0 && z >= 186.0 && z <= 234.0) return true;
+  // Clear Paton Bridge deck (x: 34..228, z: -389..-367)
+  if (x >= 34.0 && x <= 228.0 && z >= -389.0 && z <= -367.0) return true;
+  // Clear Obolon embankment promenade & Park Natalka approach
+  if (x >= 32.0 && x <= 56.0 && z >= 458.0 && z <= 474.0) return true;
   // Clear car avenue under viaducts for VDNG (-354..-336), Vokzalna (-183..-167), Zoo (237..251)
   if (x <= -114.0 && ((z >= -354.0 && z <= -336.0) || (z >= -183.0 && z <= -167.0) || (z >= 237.0 && z <= 251.0))) {
     return true;
@@ -352,27 +378,42 @@ export function createMetroNetwork(
   // ============================================================================
   const masterLoopCurve = new THREE.CatmullRomCurve3(
     [
-      // 1. Університет (Shevchenko Park North Plateau, y = 18.0) -> Політехнічна / Зоопарк (y = 4.5)
+      // 1. Університет -> Політехнічна (Зоопарк)
       new THREE.Vector3(-206.0, 18.0, 110.5),
       new THREE.Vector3(-198.0, 16.5, 135.0),
       new THREE.Vector3(-196.0, 11.5, 175.0),
       new THREE.Vector3(-196.0, 5.5, 212.0),
       new THREE.Vector3(-196.0, 4.5, 228.0),
-      // 2. Політехнічна / Київський Зоопарк (y = 4.5) -> High Viaduct East of TV Tower -> Podil North -> Boryspil Airport
       new THREE.Vector3(-196.0, 4.5, 240.0),
-      new THREE.Vector3(-196.0, 4.5, 254.0),
-      new THREE.Vector3(-188.0, 5.8, 286.0),
-      new THREE.Vector3(-148.0, 8.2, 326.0),
-      new THREE.Vector3(-118.0, 9.6, 355.0), // Elevated overpass cleanly east of TV Tower plaza & above z=355 road
-      new THREE.Vector3(-104.0, 8.2, 388.0),
-      new THREE.Vector3(-82.0, 4.8, 422.0),
-      new THREE.Vector3(-10.0, 4.5, 426.0),
-      new THREE.Vector3(82.0, 4.5, 422.0),
-      new THREE.Vector3(160.0, 4.5, 380.0),
-      new THREE.Vector3(246.0, 4.5, 326.0),
-      new THREE.Vector3(276.0, 4.5, 280.0),
-      new THREE.Vector3(274.0, 4.5, 246.0),
-      // 3. Аеропорт Бориспіль (KBP North Forecourt Station, y = 4.5) -> Гідропарк -> Міст Метро
+      new THREE.Vector3(-196.0, 4.5, 256.0),
+      // 2. Політехнічна -> Тараса Шевченка (Караоке & Більярд на Подолі) -> Оболонь (Парк «Наталка»)
+      new THREE.Vector3(-164.0, 4.5, 286.0),
+      new THREE.Vector3(-118.0, 4.5, 304.0),
+      new THREE.Vector3(-92.0, 4.5, 306.0),
+      new THREE.Vector3(-74.0, 4.8, 326.0),
+      new THREE.Vector3(-68.0, 8.2, 355.0), // Clear overpass east of TV Tower
+      new THREE.Vector3(-56.0, 6.2, 396.0),
+      new THREE.Vector3(4.0, 7.2, 428.0),
+      new THREE.Vector3(47.0, 9.0, 456.0),
+      new THREE.Vector3(47.0, 9.0, 496.0),
+      new THREE.Vector3(62.0, 8.0, 542.0),
+      new THREE.Vector3(102.0, 6.5, 586.0),
+      // 2B. Вишгород (чисто на південь від дамби!) -> Троєщина (окрема магістраль x=416 без будинків!) -> Арт-завод Платформа
+      new THREE.Vector3(120.0, 6.5, 586.0),
+      new THREE.Vector3(240.0, 6.5, 586.0),
+      new THREE.Vector3(398.0, 6.5, 586.0),
+      new THREE.Vector3(416.0, 6.5, 580.0),
+      new THREE.Vector3(416.0, 6.5, 540.0),
+      new THREE.Vector3(416.0, 6.5, 420.0),
+      new THREE.Vector3(416.0, 6.5, 364.0),
+      new THREE.Vector3(414.0, 6.5, 316.0),
+      new THREE.Vector3(414.0, 6.5, 286.0),
+      new THREE.Vector3(414.0, 6.5, 256.0),
+      new THREE.Vector3(388.0, 12.2, 238.0), // Graceful high flyover over Boryspil runway
+      new THREE.Vector3(332.0, 12.2, 238.0),
+      new THREE.Vector3(286.0, 6.8, 240.0),
+      new THREE.Vector3(274.0, 4.5, 242.0),
+      // 3. Бориспіль (KBP) -> Гідропарк -> Дніпро -> Контрактова -> Поштова
       new THREE.Vector3(262.0, 4.5, 237.6),
       new THREE.Vector3(234.0, 4.5, 237.6),
       new THREE.Vector3(198.0, 4.5, 237.6),
@@ -381,64 +422,66 @@ export function createMetroNetwork(
       new THREE.Vector3(62.0, 4.5, 237.6),
       new THREE.Vector3(50.8, 4.5, 237.0),
       new THREE.Vector3(47.4, 4.5, 231.8),
-      // 4. Дніпро -> Контрактова -> Поштова (East Waterfront Viaduct, x = 47.0)
       new THREE.Vector3(47.0, 4.5, 223.0),
       new THREE.Vector3(47.0, 4.5, 186.0),
       new THREE.Vector3(47.0, 4.5, 108.0),
       new THREE.Vector3(47.0, 4.5, 34.0),
-      // High Waterfront Flyover cleanly above Pedestrian Bridge (z=5), cables & River Port Gangway (z=-18)
       new THREE.Vector3(47.0, 6.2, 20.0),
       new THREE.Vector3(47.0, 8.6, 5.0),
       new THREE.Vector3(47.0, 8.6, -18.0),
       new THREE.Vector3(49.5, 6.8, -54.0),
       new THREE.Vector3(49.5, 5.8, -80.0),
       new THREE.Vector3(47.0, 4.5, -104.0),
-      // 5. Майдан Незалежності -> Хрещатик (East Waterfront)
+      // 4. Майдан -> Хрещатик -> Липки (чисто північніше гори Лаври!) -> Арсенальна
       new THREE.Vector3(47.0, 4.5, -156.0),
       new THREE.Vector3(47.0, 4.5, -204.0),
-      // Gentle Climb East-South around Lavra North Slope to Park of Glory Bluff
-      new THREE.Vector3(47.5, 4.8, -216.0),
-      new THREE.Vector3(64.0, 6.4, -225.5),
-      new THREE.Vector3(88.0, 9.0, -233.5),
-      new THREE.Vector3(102.5, 11.8, -246.0),
+      new THREE.Vector3(56.0, 5.5, -210.0),
+      new THREE.Vector3(76.0, 6.5, -212.0),
+      new THREE.Vector3(98.0, 9.8, -230.0),
       new THREE.Vector3(104.2, 13.5, -264.0),
-      // 6. Арсенальна (East Scenic Bluff, car-free, y = 13.5)
       new THREE.Vector3(104.2, 13.5, -284.0),
-      // Gentle Descent South around Motherland & South of Naberezhna (z = -402)
-      new THREE.Vector3(104.0, 12.6, -308.0),
-      new THREE.Vector3(99.5, 10.6, -342.0),
-      new THREE.Vector3(84.0, 8.0, -376.0),
-      new THREE.Vector3(52.0, 5.4, -400.0),
-      new THREE.Vector3(12.0, 4.5, -402.0),
-      new THREE.Vector3(-42.0, 4.5, -402.0),
-      new THREE.Vector3(-60.5, 4.5, -386.0),
-      new THREE.Vector3(-64.2, 4.5, -365.0),
-      // 7. Олімпійська (West of НСК «Олімпійський», smooth straight north pass, zero U-turn)
+      // 5. Видубичі (Ботанічний сад ім. Гришко) -> High Flyover over Paton Bridge (14.8m!) -> Осокорки (Лівий берег)
+      new THREE.Vector3(104.0, 13.8, -312.0),
+      new THREE.Vector3(104.0, 14.6, -346.0),
+      new THREE.Vector3(104.0, 15.2, -378.0), // High & clear 12.6m above Paton Bridge deck (y=2.6)
+      new THREE.Vector3(104.0, 11.2, -398.0),
+      new THREE.Vector3(148.0, 10.6, -398.0),
+      new THREE.Vector3(198.0, 8.2, -398.0),
+      new THREE.Vector3(248.0, 4.5, -398.0),
+      new THREE.Vector3(230.0, 4.5, -472.0),
+      new THREE.Vector3(218.0, 4.5, -562.0),
+      new THREE.Vector3(192.0, 4.5, -622.0),
+      new THREE.Vector3(104.0, 4.5, -626.0),
+      new THREE.Vector3(16.0, 4.5, -616.0),
+      new THREE.Vector3(-18.0, 4.5, -540.0),
+      new THREE.Vector3(-56.0, 4.5, -408.0),
+      // 6. Олімпійська -> Бессарабська -> Театральна (ЦУМ)
       new THREE.Vector3(-64.2, 4.5, -345.0),
-      new THREE.Vector3(-64.2, 4.5, -320.0),
-      new THREE.Vector3(-70.0, 4.5, -298.0),
-      new THREE.Vector3(-94.0, 4.5, -290.0),
-      new THREE.Vector3(-116.0, 4.5, -298.0),
-      new THREE.Vector3(-124.0, 4.5, -312.0),
-      // 8. ВДНГ / Виставковий центр (y = 4.5) -> Аеропорт Жуляни (IEV) -> Вокзальна
+      new THREE.Vector3(-56.0, 4.5, -320.0),
+      new THREE.Vector3(-46.0, 4.5, -298.0),
+      new THREE.Vector3(-48.0, 8.6, -268.0), // Clear overpass above Zhuliany road
+      new THREE.Vector3(-62.0, 4.5, -242.0),
+      new THREE.Vector3(-82.0, 4.5, -242.0),
+      new THREE.Vector3(-104.0, 4.5, -280.0),
+      new THREE.Vector3(-124.0, 4.5, -304.0),
+      // 7. ВДНГ -> Іподром (Феофанія) -> Жуляни -> Вокзальна
       new THREE.Vector3(-124.0, 4.5, -326.0),
-      new THREE.Vector3(-124.0, 4.5, -356.0),
-      new THREE.Vector3(-136.0, 4.5, -396.0),
-      new THREE.Vector3(-186.0, 4.5, -402.0),
-      new THREE.Vector3(-238.0, 4.5, -390.0),
+      new THREE.Vector3(-126.0, 4.5, -366.0),
+      new THREE.Vector3(-140.0, 4.5, -410.0),
+      new THREE.Vector3(-162.0, 4.5, -424.0),
+      new THREE.Vector3(-214.0, 4.5, -424.0),
+      new THREE.Vector3(-248.0, 4.5, -396.0),
       new THREE.Vector3(-254.0, 4.5, -335.0),
       new THREE.Vector3(-254.0, 5.8, -292.0),
-      new THREE.Vector3(-254.0, 8.6, -268.0), // Clear overpass 8.6m high above Zhuliany Airport road (z = -268)
+      new THREE.Vector3(-254.0, 8.6, -268.0), // Clear overpass above Zhuliany road
       new THREE.Vector3(-254.0, 5.8, -252.0),
-      // 9. Аеропорт Жуляни (IEV Metro Station, trackX = -254.0, z = -238.0)
       new THREE.Vector3(-254.0, 4.5, -238.0),
       new THREE.Vector3(-254.0, 4.5, -224.0),
       new THREE.Vector3(-230.0, 4.5, -196.0),
       new THREE.Vector3(-198.0, 4.5, -190.0),
-      // 10. Вокзальна / Центральний ЖД вокзал (y = 4.5)
       new THREE.Vector3(-198.0, 4.5, -175.0),
       new THREE.Vector3(-198.0, 4.5, -156.0),
-      // Gentle NW Climb -> Університет
+      // Climb NW -> Університет
       new THREE.Vector3(-218.0, 7.5, -95.0),
       new THREE.Vector3(-272.0, 13.5, 10.0),
       new THREE.Vector3(-278.0, 18.0, 88.0),
@@ -446,10 +489,10 @@ export function createMetroNetwork(
     ],
     true,
     'catmullrom',
-    0.22,
+    0.2,
   );
 
-  buildTrackViaduct(masterLoopCurve, 840, root, disposables, {
+  buildTrackViaduct(masterLoopCurve, 1080, root, disposables, {
     rail: railMat,
     sleeper: sleeperMat,
     ballast: ballastMat,
@@ -460,20 +503,31 @@ export function createMetroNetwork(
 
   // Precompute exact closed-loop t [0..1) for every station
   const STATION_T: Record<MetroStationId, number> = {
-    universytet: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.universytet[0], STATION_WORLD_TRACK_ANCHOR.universytet[2]),
-    zoo: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.zoo[0], STATION_WORLD_TRACK_ANCHOR.zoo[2]),
-    boryspil: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.boryspil[0], STATION_WORLD_TRACK_ANCHOR.boryspil[2]),
-    hydropark: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.hydropark[0], STATION_WORLD_TRACK_ANCHOR.hydropark[2]),
-    dnipro: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.dnipro[0], STATION_WORLD_TRACK_ANCHOR.dnipro[2]),
-    kontraktova: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.kontraktova[0], STATION_WORLD_TRACK_ANCHOR.kontraktova[2]),
-    poshtova: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.poshtova[0], STATION_WORLD_TRACK_ANCHOR.poshtova[2]),
-    maidan: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.maidan[0], STATION_WORLD_TRACK_ANCHOR.maidan[2]),
-    khreshchatyk: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.khreshchatyk[0], STATION_WORLD_TRACK_ANCHOR.khreshchatyk[2]),
-    arsenalna: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.arsenalna[0], STATION_WORLD_TRACK_ANCHOR.arsenalna[2]),
-    olimpiyska: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.olimpiyska[0], STATION_WORLD_TRACK_ANCHOR.olimpiyska[2]),
-    vdng: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.vdng[0], STATION_WORLD_TRACK_ANCHOR.vdng[2]),
-    zhuliany: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.zhuliany[0], STATION_WORLD_TRACK_ANCHOR.zhuliany[2]),
-    vokzalna: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.vokzalna[0], STATION_WORLD_TRACK_ANCHOR.vokzalna[2]),
+    universytet: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.universytet[0], STATION_WORLD_TRACK_ANCHOR.universytet[2], 1200),
+    zoo: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.zoo[0], STATION_WORLD_TRACK_ANCHOR.zoo[2], 1200),
+    tarasa_shevchenka: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.tarasa_shevchenka[0], STATION_WORLD_TRACK_ANCHOR.tarasa_shevchenka[2], 1200),
+    obolon: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.obolon[0], STATION_WORLD_TRACK_ANCHOR.obolon[2], 1200),
+    vyshgorod: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.vyshgorod[0], STATION_WORLD_TRACK_ANCHOR.vyshgorod[2], 1200),
+    troieshchyna: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.troieshchyna[0], STATION_WORLD_TRACK_ANCHOR.troieshchyna[2], 1200),
+    art_zavod: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.art_zavod[0], STATION_WORLD_TRACK_ANCHOR.art_zavod[2], 1200),
+    boryspil: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.boryspil[0], STATION_WORLD_TRACK_ANCHOR.boryspil[2], 1200),
+    hydropark: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.hydropark[0], STATION_WORLD_TRACK_ANCHOR.hydropark[2], 1200),
+    dnipro: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.dnipro[0], STATION_WORLD_TRACK_ANCHOR.dnipro[2], 1200),
+    kontraktova: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.kontraktova[0], STATION_WORLD_TRACK_ANCHOR.kontraktova[2], 1200),
+    poshtova: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.poshtova[0], STATION_WORLD_TRACK_ANCHOR.poshtova[2], 1200),
+    maidan: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.maidan[0], STATION_WORLD_TRACK_ANCHOR.maidan[2], 1200),
+    khreshchatyk: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.khreshchatyk[0], STATION_WORLD_TRACK_ANCHOR.khreshchatyk[2], 1200),
+    lypky: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.lypky[0], STATION_WORLD_TRACK_ANCHOR.lypky[2], 1200),
+    arsenalna: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.arsenalna[0], STATION_WORLD_TRACK_ANCHOR.arsenalna[2], 1200),
+    vydubychi: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.vydubychi[0], STATION_WORLD_TRACK_ANCHOR.vydubychi[2], 1200),
+    osokorky: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.osokorky[0], STATION_WORLD_TRACK_ANCHOR.osokorky[2], 1200),
+    olimpiyska: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.olimpiyska[0], STATION_WORLD_TRACK_ANCHOR.olimpiyska[2], 1200),
+    bessarabska: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.bessarabska[0], STATION_WORLD_TRACK_ANCHOR.bessarabska[2], 1200),
+    teatralna: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.teatralna[0], STATION_WORLD_TRACK_ANCHOR.teatralna[2], 1200),
+    vdng: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.vdng[0], STATION_WORLD_TRACK_ANCHOR.vdng[2], 1200),
+    ipodrom: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.ipodrom[0], STATION_WORLD_TRACK_ANCHOR.ipodrom[2], 1200),
+    zhuliany: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.zhuliany[0], STATION_WORLD_TRACK_ANCHOR.zhuliany[2], 1200),
+    vokzalna: findClosestT(masterLoopCurve, STATION_WORLD_TRACK_ANCHOR.vokzalna[0], STATION_WORLD_TRACK_ANCHOR.vokzalna[2], 1200),
   };
 
   // ============================================================================

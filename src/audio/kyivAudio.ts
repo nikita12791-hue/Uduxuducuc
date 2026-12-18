@@ -1470,6 +1470,141 @@ class KyivAudioEngine {
     osc.stop(t + 0.74);
   }
 
+  public speakDateLine(speaker: string, text: string): void {
+    if (!this.enabled || typeof window === 'undefined' || !('speechSynthesis' in window)) return;
+    try {
+      window.speechSynthesis.cancel();
+      const utter = new SpeechSynthesisUtterance(text);
+      utter.lang = 'ru-RU';
+      utter.rate = speaker === 'Настя' ? 1.02 : 0.94;
+      utter.pitch = speaker === 'Настя' ? 1.18 : 0.9;
+      utter.volume = Math.min(1, this.sfxVolume * 0.95);
+      window.speechSynthesis.speak(utter);
+    } catch {
+      // Ignore if speech synthesis unavailable
+    }
+  }
+
+  public playBowlingStrike(): void {
+    this.ensureInit();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [220, 390, 580, 740].forEach((freq, idx) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = idx === 0 ? 'sawtooth' : 'triangle';
+      osc.frequency.setValueAtTime(freq, now + idx * 0.045);
+      osc.frequency.exponentialRampToValueAtTime(freq * 0.55, now + idx * 0.045 + 0.22);
+      g.gain.setValueAtTime(idx === 0 ? 0.11 : 0.075, now + idx * 0.045);
+      g.gain.exponentialRampToValueAtTime(0.001, now + idx * 0.045 + 0.24);
+      osc.connect(g);
+      g.connect(this.sfxBus ?? ctx.destination);
+      osc.start(now + idx * 0.045);
+      osc.stop(now + idx * 0.045 + 0.26);
+    });
+  }
+
+  public playArcadeWin(): void {
+    this.ensureInit();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [523.25, 659.25, 783.99, 1046.5].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'square';
+      osc.frequency.setValueAtTime(freq, now + i * 0.07);
+      g.gain.setValueAtTime(0.055, now + i * 0.07);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.07 + 0.16);
+      osc.connect(g);
+      g.connect(this.sfxBus ?? ctx.destination);
+      osc.start(now + i * 0.07);
+      osc.stop(now + i * 0.07 + 0.18);
+    });
+  }
+
+  public playKaraokeChime(): void {
+    this.ensureInit();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [440, 554.37, 659.25, 880].forEach((freq, i) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sine';
+      osc.frequency.setValueAtTime(freq, now + i * 0.09);
+      g.gain.setValueAtTime(0.08, now + i * 0.09);
+      g.gain.exponentialRampToValueAtTime(0.001, now + i * 0.09 + 0.42);
+      osc.connect(g);
+      g.connect(this.sfxBus ?? ctx.destination);
+      osc.start(now + i * 0.09);
+      osc.stop(now + i * 0.09 + 0.45);
+    });
+  }
+
+  public playBilliardClack(): void {
+    this.ensureInit();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'triangle';
+    osc.frequency.setValueAtTime(1400, now);
+    osc.frequency.exponentialRampToValueAtTime(320, now + 0.055);
+    g.gain.setValueAtTime(0.11, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.07);
+    osc.connect(g);
+    g.connect(this.sfxBus ?? ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.08);
+  }
+
+  public playBalloonBurner(): void {
+    this.ensureInit();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    const osc = ctx.createOscillator();
+    const g = ctx.createGain();
+    osc.type = 'sawtooth';
+    osc.frequency.setValueAtTime(110, now);
+    osc.frequency.exponentialRampToValueAtTime(68, now + 0.48);
+    g.gain.setValueAtTime(0.055, now);
+    g.gain.exponentialRampToValueAtTime(0.001, now + 0.52);
+    osc.connect(g);
+    g.connect(this.sfxBus ?? ctx.destination);
+    osc.start(now);
+    osc.stop(now + 0.55);
+  }
+
+  public playIntercityHorn(): void {
+    this.ensureInit();
+    if (!this.ctx) return;
+    if (this.ctx.state === 'suspended') void this.ctx.resume();
+    const ctx = this.ctx;
+    const now = ctx.currentTime;
+    [293.66, 369.99].forEach((freq) => {
+      const osc = ctx.createOscillator();
+      const g = ctx.createGain();
+      osc.type = 'sawtooth';
+      osc.frequency.setValueAtTime(freq, now);
+      g.gain.setValueAtTime(0.05, now);
+      g.gain.setValueAtTime(0.05, now + 0.42);
+      g.gain.exponentialRampToValueAtTime(0.001, now + 0.78);
+      osc.connect(g);
+      g.connect(this.sfxBus ?? ctx.destination);
+      osc.start(now);
+      osc.stop(now + 0.8);
+    });
+  }
+
   public dispose(): void {
     this.stopRomanticSong();
     this.stopCarRadio();

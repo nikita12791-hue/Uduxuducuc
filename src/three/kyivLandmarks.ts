@@ -37,6 +37,10 @@ import {
   buildKyivAviationAndTower,
   type KyivAviationAndTowerRig,
 } from './kyivAviationAndTower';
+import {
+  buildKyivNewPlaces,
+  type NewPlacesHandle,
+} from './kyivNewPlaces';
 
 export interface ShopZone {
   x: number;
@@ -96,6 +100,7 @@ export interface LandmarksRig {
   outskirts: OutskirtsJkRig;
   ziplineAndSki: KyivZiplineAndSkiRig;
   aviation: KyivAviationAndTowerRig;
+  newPlaces: NewPlacesHandle;
   updateAnimatedLandmarks: (dt: number, playerPos: THREE.Vector3, isDay: boolean) => void;
   dispose: () => void;
 }
@@ -4526,6 +4531,32 @@ export function buildKyivLandmarks(
     registerLight,
   );
 
+  const newPlaces = buildKyivNewPlaces({
+    root,
+    colliders,
+    shopZones,
+    disposables,
+    textures,
+    registerLight: (x, y, z, color, intensity, distance, decay) => {
+      registerLight(x, y, z, color, intensity, distance, decay);
+    },
+    mats: {
+      snowMat: sharedMats.snowMat,
+      graniteMat: track(new THREE.MeshStandardMaterial({ map: textures.graniteWall, roughness: 0.78, metalness: 0.1 })),
+      plazaMat: sharedMats.marbleFloorMat,
+      darkIronMat: sharedMats.darkIronMat,
+      goldMat: sharedMats.goldMat,
+      warmWoodMat: sharedMats.warmWoodMat,
+      marbleFloorMat: sharedMats.marbleFloorMat,
+      pineGreenMat: sharedMats.pineGreenMat,
+      trunkMat: sharedMats.trunkMat,
+      brickMat: track(new THREE.MeshStandardMaterial({ color: 0x7c2d12, roughness: 0.85 })),
+      warmGlassMat: sharedMats.warmGlassMat,
+      clearGlassMat: sharedMats.clearGlassMat,
+      lampBulbMat: sharedMats.lampBulbMat,
+    },
+  });
+
   const metroNetwork = buildMetroNetwork(scene, sharedMats, textures);
 
   scene.add(root);
@@ -4582,7 +4613,7 @@ export function buildKyivLandmarks(
       if (aerial.isNearZooMetroTrain(pos)) return 'zoo';
       if (aviation.isNearZhulianyMetroTrain(pos)) return 'zhuliany';
       if (aviation.isNearBoryspilMetroTrain(pos)) return 'boryspil';
-      return null;
+      return newPlaces.getNearMetroStation(pos);
     },
     setMetroTrainOffset: (station: MetroStationId | null, offsetX: number) => {
       grand.setHydroparkTrainOffset(station === 'hydropark' ? offsetX : 0);
@@ -4599,6 +4630,9 @@ export function buildKyivLandmarks(
       aerial.setZooTrainOffset(station === 'zoo' ? offsetX : 0);
       aviation.setZhulianyTrainOffset(station === 'zhuliany' ? offsetX : 0);
       aviation.setBoryspilTrainOffset(station === 'boryspil' ? offsetX : 0);
+      (['obolon', 'tarasa_shevchenka', 'teatralna', 'lypky', 'bessarabska', 'vydubychi', 'ipodrom', 'osokorky', 'vyshgorod', 'troieshchyna', 'art_zavod'] as MetroStationId[]).forEach((st) => {
+        newPlaces.setStationTrainOffset(st, station === st ? offsetX : 0);
+      });
     },
     setMetroRideVisuals: (
       riding: boolean,
@@ -4744,6 +4778,7 @@ export function buildKyivLandmarks(
     outskirts,
     ziplineAndSki,
     aviation,
+    newPlaces,
     updateAnimatedLandmarks: (dt: number, playerPos: THREE.Vector3, isDay: boolean) => {
       metroAnimTime += dt;
       // Arch of Freedom Aurora LED color cycle & plaza steam/visitors when nearby
@@ -4779,6 +4814,7 @@ export function buildKyivLandmarks(
       outskirts.update(dt, metroAnimTime, playerPos);
       ziplineAndSki.update(dt, metroAnimTime, playerPos);
       aviation.update(dt, metroAnimTime, playerPos);
+      newPlaces.update(dt, metroAnimTime);
       if (starShowTimer > 0) {
         starShowTimer = Math.max(0, starShowTimer - dt);
       }

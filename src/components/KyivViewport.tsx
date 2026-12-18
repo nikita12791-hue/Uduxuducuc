@@ -148,6 +148,17 @@ export interface ViewportActions {
   inviteNastyaHome: () => void;
   setCustomMapTarget: (target: [number, number] | null) => void;
   resetProgress: () => void;
+  // Grand Winter Kyiv Expansion actions
+  toggleAutoTimeCycle: () => void;
+  toggleParachute: () => void;
+  toggleBalloonFlight: () => void;
+  triggerGlobusActivity: () => void;
+  toggleIntercityRide: () => void;
+  triggerKaraoke: () => void;
+  triggerBilliard: () => void;
+  cycleTsumLift: () => void;
+  sendPhoneMessage: (text: string) => void;
+  takePhoneSnapshot: () => void;
 }
 
 interface KyivViewportProps {
@@ -182,8 +193,10 @@ const _planeEuler = new THREE.Euler(0, 0, 0, 'YXZ');
 const _planeQuat = new THREE.Quaternion();
 const _planeCamOff = new THREE.Vector3();
 const _planeLookOff = new THREE.Vector3();
+const _morningSky = new THREE.Color(0xf6c9a8);
 const _duskSky = new THREE.Color(0x132035);
 const _daySky = new THREE.Color(0xb4cde3);
+const _nightSky = new THREE.Color(0x060b18);
 const _currentSky = new THREE.Color(0x132035);
 
 export function KyivViewport({
@@ -450,6 +463,27 @@ export function KyivViewport({
         quests: [],
         activeQuestTarget: null,
         webglError: true,
+        autoTimeCycle: false,
+        dateSubtitle: null,
+        isParachuting: false,
+        canParachute: false,
+        isFlyingBalloon: false,
+        canBoardBalloon: false,
+        balloonAltitudeM: 0,
+        nearGlobusActivity: null,
+        arcadeScore: 0,
+        bowlingStrikes: 0,
+        nearIntercityBoard: false,
+        isRidingIntercity: false,
+        nearKaraoke: false,
+        karaokeScore: 0,
+        nearBilliard: false,
+        billiardScore: 0,
+        nearFlowerShop: false,
+        nearTsumLift: false,
+        tsumFloor: 1,
+        savedPhotos: [],
+        phoneMessages: [],
       });
     };
 
@@ -588,13 +622,26 @@ export function KyivViewport({
       'khreshchatyk',
       'arsenalna',
       'olimpiyska',
+      'bessarabska',
+      'teatralna',
       'vdng',
+      'ipodrom',
       'zhuliany',
       'vokzalna',
+      'tarasa_shevchenka',
+      'obolon',
+      'lypky',
+      'vydubychi',
+      'osokorky',
+      'vyshgorod',
+      'troieshchyna',
+      'art_zavod',
     ];
     const METRO_STATION_LABELS: Record<MetroStationId, string> = {
       universytet: 'Університет',
       zoo: 'Політехнічна · Зоопарк',
+      tarasa_shevchenka: 'Тараса Шевченка (Караоке)',
+      obolon: 'Оболонь (Парк Наталка)',
       hydropark: 'Гідропарк (Міст)',
       boryspil: 'Аеропорт Бориспіль (KBP)',
       dnipro: 'Дніпро',
@@ -602,12 +649,51 @@ export function KyivViewport({
       poshtova: 'Поштова площа',
       maidan: 'Майдан Незалежності',
       khreshchatyk: 'Хрещатик',
+      lypky: 'Липки (Химери)',
       arsenalna: 'Арсенальна',
+      vydubychi: 'Видубичі (Ботсад Гришко)',
+      osokorky: 'Осокорки (Лівий берег)',
       olimpiyska: 'Олімпійська',
+      bessarabska: 'Бессарабська',
+      teatralna: 'Театральна (ЦУМ)',
       vdng: 'Виставковий центр (ВДНГ)',
+      ipodrom: 'Іподром (Феофанія)',
       zhuliany: 'Аеропорт Жуляни (IEV)',
       vokzalna: 'Вокзальна',
+      vyshgorod: 'Вишгород (Київське море)',
+      troieshchyna: 'Троєщина (50 будинків)',
+      art_zavod: 'Арт-завод Платформа',
     };
+
+    // Grand Winter Kyiv Expansion State
+    let autoTimeCycle = false;
+    let autoTimeAccum = 0;
+    let dateSubtitle: { speaker: string; text: string } | null = null;
+    let dateSubtitleTimer = 0;
+    const triggerDateVoice = (speaker: string, text: string, dur = 4.6) => {
+      dateSubtitle = { speaker, text };
+      dateSubtitleTimer = dur;
+      kyivAudio.speakDateLine(speaker, text);
+    };
+
+    let isParachuting = false;
+    let isFlyingBalloon = false;
+    let balloonX = 82.0;
+    let balloonY = 0.25;
+    let balloonZ = 520.0;
+    let balloonYaw = 0;
+    let arcadeScore = 0;
+    let bowlingStrikes = 0;
+    let isRidingIntercity = false;
+    let intercityTimer = 0;
+    let karaokeScore = 0;
+    let billiardScore = 0;
+    let tsumFloor: 1 | 2 | 3 = 1;
+    let savedPhotos: { id: string; dataUrl: string; label: string; timeLabel: string }[] = [];
+    let phoneMessages: { id: string; from: 'nikita' | 'nastya'; text: string; time: string }[] = [
+      { id: 'm1', from: 'nastya', text: 'Привет! Зимний Киев сегодня такой красивый ✨ Зайдём в ЦУМ или на Оболонь?', time: '17:10' },
+      { id: 'm2', from: 'nikita', text: 'Уже бегу! Можем ещё полетать на воздушном шаре 🎈', time: '17:12' },
+    ];
     let metroRideTimer = 0;
     let metroDuration = 10.0;
     let metroRideFrom: MetroStationId | null = null;
@@ -3527,6 +3613,149 @@ export function KyivViewport({
           showToast('GPS-метка снята.', 2.0);
         }
       },
+      toggleAutoTimeCycle: () => {
+        autoTimeCycle = !autoTimeCycle;
+        showToast(autoTimeCycle ? 'Авто-цикл суток включён: утро → день → закат → ночь!' : 'Авто-цикл суток остановлен.', 2.6);
+      },
+      toggleParachute: () => {
+        if (isParachuting) {
+          isParachuting = false;
+          landmarks.newPlaces.setParachuteVisible(false, 0, 0, 0, 0, 0, 0);
+          showToast('Парашют сложен.', 1.8);
+          return;
+        }
+        const canJump = playerPos.y >= 16.0 || isFlyingHeli;
+        if (!canJump) {
+          showToast('Поднимись на Телевежу (92 м) или в вертолёт для прыжка с парашютом!', 3.0);
+          return;
+        }
+        if (isFlyingHeli) {
+          isFlyingHeli = false;
+          const hp = landmarks.aerial.getHeliPosition();
+          playerPos.set(hp.x, Math.max(24, hp.y), hp.z);
+        }
+        isParachuting = true;
+        kyivAudio.playZiplineWhoosh();
+        triggerDateVoice('Никита', 'Парашют раскрыт! Парим над зимним Киевом!', 3.8);
+        showToast('Парашют раскрыт! Управление W/A/S/D — плавное планирование над Днепром.', 3.6);
+      },
+      toggleBalloonFlight: () => {
+        if (isFlyingBalloon) {
+          isFlyingBalloon = false;
+          const pad = landmarks.newPlaces.getBalloonPadPos();
+          balloonX = pad[0];
+          balloonY = 0.25;
+          balloonZ = pad[2];
+          landmarks.newPlaces.setBalloonTransform(balloonX, balloonY, balloonZ, 0, true);
+          playerPos.set(pad[0], 0.25, pad[2] - 7.5);
+          showToast('Вы приземлились на стартовую площадку Парка «Наталка».', 2.8);
+          return;
+        }
+        if (!landmarks.newPlaces.isNearBalloonPad(playerPos)) {
+          showToast('Подойдите к воздушному шару в Парке «Наталка» (Оболонь).', 2.8);
+          return;
+        }
+        isFlyingBalloon = true;
+        balloonX = 82.0;
+        balloonY = 4.0;
+        balloonZ = 520.0;
+        kyivAudio.playBalloonBurner();
+        triggerDateVoice('Настя', 'Как красиво! Весь зимний Киев и Днепр как на ладони!', 4.8);
+        showToast('Полёт на воздушном шаре! W/A/S/D — курс, Space/Shift — высота.', 4.0);
+      },
+      triggerGlobusActivity: () => {
+        const act = landmarks.ext.getNearGlobusActivity(playerPos);
+        if (!act) return;
+        if (act === 'bowling') {
+          landmarks.ext.triggerBowlingRoll();
+          bowlingStrikes += 1;
+          money += 35;
+          kyivAudio.playBowlingStrike();
+          showToast(`СТРАЙК! Вы сбили все кегли (+35₴). Всего страйков: ${bowlingStrikes}`, 3.0);
+        } else if (act === 'arcade') {
+          arcadeScore += 120;
+          money += 25;
+          kyivAudio.playArcadeWin();
+          showToast(`Аркада «Київ-Неон»: +120 очков (+25₴)! Рекорд: ${arcadeScore}`, 3.0);
+        } else if (act === 'cinema') {
+          kyivAudio.playPurchaseSound();
+          triggerDateVoice('Настя', 'Обожаю этот подземный кинозал в Глобусе — так уютно!', 4.2);
+          showToast('Кинопоказ в ТЦ «Глобус»: «Зимові вогні Києва»!', 3.6);
+        }
+      },
+      toggleIntercityRide: () => {
+        if (isRidingIntercity) {
+          isRidingIntercity = false;
+          intercityTimer = 0;
+          playerPos.set(-254.6, 0.28, -175.0);
+          showToast('Вы вышли на Перон №1 Центрального ЖД Вокзала!', 2.6);
+          return;
+        }
+        if (!landmarks.aerial.isNearIntercityBoard(playerPos)) return;
+        isRidingIntercity = true;
+        intercityTimer = 14.0;
+        kyivAudio.playIntercityHorn();
+        triggerDateVoice('Никита', 'Отправляемся на «Інтерсіті+»! Вид из окна — сказка!', 4.2);
+        showToast('Поезд «Інтерсіті+» отправляется с Киев-Пассажирского!', 3.6);
+      },
+      triggerKaraoke: () => {
+        if (!landmarks.newPlaces.isNearKaraoke(playerPos)) return;
+        karaokeScore += 100;
+        money += 40;
+        kyivAudio.playKaraokeChime();
+        triggerDateVoice('Настя', 'Браво! Ты поёшь потрясающе! Ещё одну песню на Подоле!', 4.4);
+        showToast(`Караоке на Подоле: +100 баллов (+40₴)! Всего: ${karaokeScore}`, 3.2);
+      },
+      triggerBilliard: () => {
+        if (!landmarks.newPlaces.isNearBilliard(playerPos)) return;
+        landmarks.newPlaces.triggerBilliardBreak();
+        billiardScore += 1;
+        money += 30;
+        kyivAudio.playBilliardClack();
+        showToast(`Точный удар в лузу! (+30₴) Партий выиграно: ${billiardScore}`, 3.0);
+      },
+      cycleTsumLift: () => {
+        if (!landmarks.newPlaces.isNearTsumLift(playerPos)) return;
+        tsumFloor = tsumFloor === 1 ? 2 : tsumFloor === 2 ? 3 : 1;
+        const targetY = tsumFloor === 1 ? 0.25 : tsumFloor === 2 ? 5.35 : 10.6;
+        playerPos.set(-17.4, targetY, -307.7);
+        kyivAudio.playTelescopeClick();
+        showToast(
+          tsumFloor === 3
+            ? 'ЦУМ · Открытая крыша-терраса с видом на центр Киева!'
+            : tsumFloor === 2
+              ? 'ЦУМ · 2 этаж — стеклянный атриум и бутики!'
+              : 'ЦУМ · 1 этаж — главный вход с Крещатика!',
+          3.2,
+        );
+      },
+      sendPhoneMessage: (text: string) => {
+        const nowStr = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+        phoneMessages = [...phoneMessages, { id: `u_${Date.now()}`, from: 'nikita', text, time: nowStr }];
+        const replies = [
+          'Звучит волшебно! Уже собираюсь ❤️',
+          'Давай потом зайдём в тёплую оранжерею Ботсада!',
+          'Обожаю наши прогулки по зимнему Киеву ✨',
+          'Встречаемся у фонтана или поехали на Осокорки по Мосту Патона!',
+        ];
+        const reply = replies[phoneMessages.length % replies.length];
+        phoneMessages = [...phoneMessages, { id: `n_${Date.now() + 1}`, from: 'nastya', text: reply, time: nowStr }];
+        triggerDateVoice('Настя', reply, 4.0);
+        kyivAudio.playPurchaseSound();
+      },
+      takePhoneSnapshot: () => {
+        try {
+          renderer.render(scene, camera);
+          const dataUrl = renderer.domElement.toDataURL('image/jpeg', 0.65);
+          const label = getZoneInfo(playerPos.x, playerPos.y, playerPos.z).name;
+          const timeLabel = new Date().toLocaleTimeString('uk-UA', { hour: '2-digit', minute: '2-digit' });
+          savedPhotos = [{ id: `ph_${Date.now()}`, dataUrl, label, timeLabel }, ...savedPhotos].slice(0, 12);
+          kyivAudio.playTelescopeClick();
+          showToast(`Фото сохранено в галерею смартфона: «${label}»!`, 2.6);
+        } catch {
+          showToast('Не удалось сделать снимок.', 2.0);
+        }
+      },
       resetProgress: () => {
         try {
           localStorage.removeItem('kyiv_save_v1');
@@ -3862,6 +4091,61 @@ export function KyivViewport({
             yaw = 0;
             if (nastya.isFollowing()) nastya.setPositionImmediate(260.8, 4.5, 232.6);
             showToast('Станция метро «Аеропорт Бориспіль (KBP)»! Променад к терминалу.');
+          } else if (arrival === 'obolon') {
+            playerPos.set(43.3, 9.15, 496.0);
+            yaw = -Math.PI * 0.5;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(43.3, 9.15, 494.6);
+            showToast('Станція метро «Оболонь»! Поряд Парк «Наталка» та Повітряна куля.');
+          } else if (arrival === 'tarasa_shevchenka') {
+            playerPos.set(-92.0, 4.6, 302.3);
+            yaw = -Math.PI * 0.5;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(-90.8, 4.6, 302.3);
+            showToast('Станція метро «Тараса Шевченка»! Караоке & Більярд на Подолі.');
+          } else if (arrival === 'teatralna') {
+            playerPos.set(-65.7, 4.6, -242.0);
+            yaw = -Math.PI * 0.5;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(-65.7, 4.6, -240.6);
+            showToast('Станція метро «Театральна»! Поряд ЦУМ на Хрещатику.');
+          } else if (arrival === 'lypky') {
+            playerPos.set(76.0, 6.65, -208.3);
+            yaw = Math.PI;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(77.4, 6.65, -208.3);
+            showToast('Станція метро «Липки»! Поряд Будинок з химерами.');
+          } else if (arrival === 'bessarabska') {
+            playerPos.set(-49.7, 4.6, -298.0);
+            yaw = -Math.PI * 0.5;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(-49.7, 4.6, -296.6);
+            showToast('Станція метро «Бессарабська»! Оновлений Бессарабський ринок.');
+          } else if (arrival === 'vydubychi') {
+            playerPos.set(104.0, 11.3, -401.7);
+            yaw = Math.PI;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(105.4, 11.3, -401.7);
+            showToast('Станція метро «Видубичі»! Ботсад ім. Гришко та оранжереї.');
+          } else if (arrival === 'ipodrom') {
+            playerPos.set(-162.0, 4.6, -427.7);
+            yaw = Math.PI;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(-160.6, 4.6, -427.7);
+            showToast('Станція метро «Іподром»! Парк «Феофанія» та Собор Пантелеймона.');
+          } else if (arrival === 'osokorky') {
+            playerPos.set(248.0, 4.6, -394.3);
+            yaw = 0;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(246.6, 4.6, -394.3);
+            showToast('Станція метро «Осокорки»! Лівий берег та Міст Патона.');
+          } else if (arrival === 'vyshgorod') {
+            playerPos.set(120.0, 6.65, 582.3);
+            yaw = 0;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(118.6, 6.65, 582.3);
+            showToast('Станція метро «Вишгород»! Київське море, ГЕС та маяк.');
+          } else if (arrival === 'troieshchyna') {
+            playerPos.set(419.7, 6.65, 420.0);
+            yaw = -Math.PI * 0.5;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(419.7, 6.65, 418.6);
+            showToast('Станція метро «Троєщина»! 50 панельних будинків та ТРЦ «РайON».');
+          } else if (arrival === 'art_zavod') {
+            playerPos.set(417.7, 6.65, 286.0);
+            yaw = -Math.PI * 0.5;
+            if (nastya.isFollowing()) nastya.setPositionImmediate(417.7, 6.65, 284.6);
+            showToast('Станція метро «Арт-завод Платформа»! Неон, сцена та фудтраки.');
           } else {
             playerPos.set(42.2, 4.5, 34.0);
             yaw = Math.PI * 0.5;
@@ -4224,16 +4508,78 @@ export function KyivViewport({
       }
       kyivAudio.updateFunicularHum(funicular.speedFactor, isRidingFunicular);
 
-      // 2. Time-of-day & Weather atmosphere transitions
-      const isDay = timeOfDayRef.current === 'day';
+      // 2. Smooth 4-phase Time-of-day (morning -> day -> dusk -> night) & auto cycle
+      if (autoTimeCycle) {
+        autoTimeAccum += dt;
+        if (autoTimeAccum >= 22.0) {
+          autoTimeAccum = 0;
+          const order: TimeOfDay[] = ['morning', 'day', 'dusk', 'night'];
+          const next = order[(order.indexOf(timeOfDayRef.current) + 1) % order.length];
+          timeChangeRef.current?.(next);
+        }
+      }
+      if (dateSubtitleTimer > 0) {
+        dateSubtitleTimer = Math.max(0, dateSubtitleTimer - dt);
+        if (dateSubtitleTimer === 0) dateSubtitle = null;
+      }
+
+      // Parachute glide physics
+      if (isParachuting) {
+        const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 0.5 : 0);
+        const turn = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
+        yaw += turn * 1.45 * dt;
+        const speed = 12.5 + fwd * 6.5;
+        playerPos.x -= Math.sin(yaw) * speed * dt;
+        playerPos.z -= Math.cos(yaw) * speed * dt;
+        playerPos.y -= 3.8 * dt;
+        const gY = groundHeightAt(playerPos.x, playerPos.z, playerPos.y);
+        landmarks.newPlaces.setParachuteVisible(true, playerPos.x, playerPos.y, playerPos.z, yaw, fwd * 0.14, -turn * 0.18);
+        if (playerPos.y <= gY + 0.15) {
+          playerPos.y = gY;
+          isParachuting = false;
+          landmarks.newPlaces.setParachuteVisible(false, 0, 0, 0, 0, 0, 0);
+          showToast('Мягкое приземление! Отличный прыжок!', 2.6);
+        }
+      }
+
+      // Hot-Air Balloon scenic flight physics
+      if (isFlyingBalloon) {
+        const fwd = (keys['KeyW'] || keys['ArrowUp'] ? 1 : 0) - (keys['KeyS'] || keys['ArrowDown'] ? 1 : 0);
+        const turn = (keys['KeyA'] || keys['ArrowLeft'] ? 1 : 0) - (keys['KeyD'] || keys['ArrowRight'] ? 1 : 0);
+        const up = (keys['Space'] || keys['KeyQ'] ? 1 : 0) - (keys['ShiftLeft'] || keys['ShiftRight'] || keys['KeyZ'] ? 1 : 0);
+        balloonYaw += turn * 1.1 * dt;
+        balloonX -= Math.sin(balloonYaw) * fwd * 14.0 * dt;
+        balloonZ -= Math.cos(balloonYaw) * fwd * 14.0 * dt;
+        balloonY = THREE.MathUtils.clamp(balloonY + up * 9.0 * dt, 0.25, 118.0);
+        landmarks.newPlaces.setBalloonTransform(balloonX, balloonY, balloonZ, balloonYaw, up >= 0);
+        playerPos.set(balloonX, balloonY + 1.15, balloonZ);
+        yaw = balloonYaw;
+      }
+
+      // Intercity+ Express ride animation
+      if (isRidingIntercity) {
+        intercityTimer = Math.max(0, intercityTimer - dt);
+        const tz = landmarks.aerial.getIntercityTrainZ();
+        playerPos.set(-260.0, 2.55, tz);
+        yaw = 0;
+        if (intercityTimer === 0) {
+          isRidingIntercity = false;
+          playerPos.set(-254.6, 0.28, -175.0);
+          showToast('Прибытие на станцию «Київ-Пасажирський»!', 2.8);
+        }
+      }
+
+      const tod = timeOfDayRef.current;
+      const isDay = tod === 'day' || tod === 'morning';
       terrain.updateSky(isDay, dt);
-      const targetSky = isDay ? _daySky : _duskSky;
+      const targetSky =
+        tod === 'morning' ? _morningSky : tod === 'day' ? _daySky : tod === 'night' ? _nightSky : _duskSky;
       _currentSky.lerp(targetSky, 1 - Math.exp(-3.5 * dt));
       const altitudeRefY = isDroneMode ? dronePos.y : playerPos.y;
       const baseFog =
-        weatherMode === 'blizzard' ? 0.0082 : isDay ? 0.0044 : 0.0052;
+        weatherMode === 'blizzard' ? 0.0082 : tod === 'day' ? 0.0044 : tod === 'morning' ? 0.0048 : tod === 'night' ? 0.0046 : 0.0052;
       const targetFog =
-        usingTelescope || isFlyingPlane || archZiplineTimer > 0
+        usingTelescope || isFlyingPlane || archZiplineTimer > 0 || isParachuting || isFlyingBalloon
           ? 0.0008
           : altitudeRefY > 14
             ? Math.max(0.0014, baseFog * (1 - altitudeRefY / 145))
@@ -4247,8 +4593,10 @@ export function KyivViewport({
           dt,
         );
       }
-      hemiLight.intensity = THREE.MathUtils.damp(hemiLight.intensity, isDay ? 1.45 : 0.95, 3.5, dt);
-      keyLight.intensity = THREE.MathUtils.damp(keyLight.intensity, isDay ? 2.35 : 1.42, 3.5, dt);
+      const targetHemi = tod === 'day' ? 1.45 : tod === 'morning' ? 1.18 : tod === 'night' ? 0.58 : 0.95;
+      const targetKey = tod === 'day' ? 2.35 : tod === 'morning' ? 1.85 : tod === 'night' ? 0.65 : 1.42;
+      hemiLight.intensity = THREE.MathUtils.damp(hemiLight.intensity, targetHemi, 3.5, dt);
+      keyLight.intensity = THREE.MathUtils.damp(keyLight.intensity, targetKey, 3.5, dt);
 
       if (metroRideTimer <= 0 && playerPos.y > -8 && !isFlyingHeli && !isFlyingPlane && !isDroneMode) {
         const snapX = Math.round(playerPos.x * 0.5) * 2;
@@ -5530,6 +5878,27 @@ export function KyivViewport({
           })),
           activeQuestTarget,
           webglError: false,
+          autoTimeCycle,
+          dateSubtitle,
+          isParachuting,
+          canParachute: !isParachuting && !isFlyingBalloon && (playerPos.y >= 16.0 || isFlyingHeli),
+          isFlyingBalloon,
+          canBoardBalloon: !isFlyingBalloon && !isParachuting && landmarks.newPlaces.isNearBalloonPad(playerPos),
+          balloonAltitudeM: Math.round(balloonY),
+          nearGlobusActivity: landmarks.ext.getNearGlobusActivity(playerPos),
+          arcadeScore,
+          bowlingStrikes,
+          nearIntercityBoard: !isRidingIntercity && landmarks.aerial.isNearIntercityBoard(playerPos),
+          isRidingIntercity,
+          nearKaraoke: landmarks.newPlaces.isNearKaraoke(playerPos),
+          karaokeScore,
+          nearBilliard: landmarks.newPlaces.isNearBilliard(playerPos),
+          billiardScore,
+          nearFlowerShop: landmarks.newPlaces.isNearFlowerShop(playerPos),
+          nearTsumLift: landmarks.newPlaces.isNearTsumLift(playerPos),
+          tsumFloor,
+          savedPhotos,
+          phoneMessages,
         });
       }
 

@@ -39,6 +39,8 @@ export interface KyivExtensionsRig {
   openMazeChest: () => void;
   isNearUniversytetMetroTrain: (pos: THREE.Vector3) => boolean;
   setUniversytetTrainOffset: (offsetX: number) => void;
+  getNearGlobusActivity: (pos: THREE.Vector3) => 'arcade' | 'bowling' | 'cinema' | null;
+  triggerBowlingRoll: () => void;
   update: (dt: number, timeSec: number, playerPos: THREE.Vector3) => void;
   dispose: () => void;
 }
@@ -1094,6 +1096,54 @@ export function buildKyivExtensions(
     gBoutiqueCounter, gFoodCounter, gSouvenirCounter,
     gClerkB.group, gClerkF.group, gClerkS.group,
   );
+
+  // Underground Globus Entertainment Zone: Arcade Cabinets, Bowling Lane & Mini Cinema Hall
+  const arcadeScreenMat = track(
+    new THREE.MeshStandardMaterial({ color: 0x38bdf8, emissive: 0x0ea5e9, emissiveIntensity: 1.4 }),
+  );
+  const arcadePinkMat = track(
+    new THREE.MeshStandardMaterial({ color: 0xf472b6, emissive: 0xec4899, emissiveIntensity: 1.4 }),
+  );
+  [-28.8, -26.4, -24.0].forEach((ax, idx) => {
+    const cab = new THREE.Mesh(track(new THREE.BoxGeometry(1.1, 2.0, 1.0)), darkIronMat);
+    cab.position.set(ax, -4.8, -219.5);
+    const scr = new THREE.Mesh(track(new THREE.BoxGeometry(0.82, 0.72, 0.12)), idx % 2 === 0 ? arcadeScreenMat : arcadePinkMat);
+    scr.position.set(ax, -4.45, -218.96);
+    globusGrp.add(cab, scr);
+  });
+
+  // Bowling Lane along East-South side (x: -4.0..+2.8, z: -224.0)
+  const bLane = new THREE.Mesh(track(new THREE.BoxGeometry(2.2, 0.08, 10.5)), warmWoodMat);
+  bLane.position.set(-2.6, -5.76, -221.0);
+  const bBall = new THREE.Mesh(
+    track(new THREE.SphereGeometry(0.24, 12, 10)),
+    track(new THREE.MeshStandardMaterial({ color: 0x2563eb, roughness: 0.18, metalness: 0.25 })),
+  );
+  bBall.position.set(-2.6, -5.48, -216.6);
+  const bPins: THREE.Mesh[] = [];
+  const pinMat = track(new THREE.MeshStandardMaterial({ color: 0xffffff, roughness: 0.35 }));
+  [[0, 0], [-0.32, -0.4], [0.32, -0.4], [-0.6, -0.8], [0, -0.8], [0.6, -0.8]].forEach(([dx, dz]) => {
+    const pin = new THREE.Mesh(track(new THREE.CylinderGeometry(0.08, 0.12, 0.56, 8)), pinMat);
+    pin.position.set(-2.6 + dx, -5.45, -224.8 + dz);
+    bPins.push(pin);
+    globusGrp.add(pin);
+  });
+  globusGrp.add(bLane, bBall);
+
+  // Underground Globus Mini Cinema Hall (x: -28.0..-20.0, z: -206.0)
+  const cineScreen = new THREE.Mesh(
+    track(new THREE.BoxGeometry(0.22, 2.8, 5.8)),
+    track(new THREE.MeshStandardMaterial({ color: 0xe0f2fe, emissive: 0x60a5fa, emissiveIntensity: 0.95 })),
+  );
+  cineScreen.position.set(-31.5, -3.7, -206.5);
+  [-28.8, -27.2].forEach((sx) => {
+    const row = new THREE.Mesh(track(new THREE.BoxGeometry(0.85, 0.52, 4.4)), brickMat);
+    row.position.set(sx, -5.54, -206.5);
+    globusGrp.add(row);
+  });
+  globusGrp.add(cineScreen);
+  let bowlingRollTimer = 0;
+
   root.add(globusGrp);
 
   // Globus Atrium Lighting
@@ -1899,7 +1949,41 @@ export function buildKyivExtensions(
     setUniversytetTrainOffset: (offsetX) => {
       univTrainGrp.position.x = -206.0 + offsetX;
     },
+    getNearGlobusActivity: (pos) => {
+      if (pos.y >= -1.8) return null;
+      if (Math.hypot(pos.x + 26.4, pos.z + 217.2) < 4.0) return 'arcade';
+      if (Math.hypot(pos.x + 2.6, pos.z + 216.6) < 4.0) return 'bowling';
+      if (Math.hypot(pos.x + 27.6, pos.z + 206.5) < 4.2) return 'cinema';
+      return null;
+    },
+    triggerBowlingRoll: () => {
+      bowlingRollTimer = 1.6;
+    },
     update: (dt, timeSec, playerPos) => {
+      if (bowlingRollTimer > 0) {
+        bowlingRollTimer = Math.max(0, bowlingRollTimer - dt);
+        const p = 1 - bowlingRollTimer / 1.6;
+        if (p < 0.72) {
+          bBall.position.z = -216.6 - (p / 0.72) * 8.4;
+          bPins.forEach((pin) => {
+            pin.rotation.x = 0;
+            pin.position.y = -5.45;
+          });
+        } else {
+          const knock = (p - 0.72) / 0.28;
+          bPins.forEach((pin, i) => {
+            pin.rotation.x = (i % 2 === 0 ? 1 : -1) * knock * 1.45;
+            pin.position.y = -5.45 - knock * 0.16;
+          });
+        }
+        if (bowlingRollTimer === 0) {
+          bBall.position.z = -216.6;
+          bPins.forEach((pin) => {
+            pin.rotation.x = 0;
+            pin.position.y = -5.45;
+          });
+        }
+      }
       // Universytet Metro train doors gentle pulse
       if (playerPos.x < -170 && playerPos.z > 70) {
         const doorSlide = Math.sin(timeSec * 0.8) > 0.25 ? 0.42 : 0;

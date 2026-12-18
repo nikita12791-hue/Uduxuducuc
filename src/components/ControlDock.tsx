@@ -2685,6 +2685,9 @@ export function ControlDock({
                 { id: 'vdng', label: 'ВДНГ' },
                 { id: 'zhuliany', label: 'Жуляни (IEV)' },
                 { id: 'vokzalna', label: 'Вокзальна' },
+                { id: 'vyshgorod', label: 'Вишгород' },
+                { id: 'troieshchyna', label: 'Троєщина' },
+                { id: 'art_zavod', label: 'Арт-завод' },
               ];
               const curIdx = loopStops.findIndex((s) => s.id === hud.nearMetroTrain);
               const defaultNext = loopStops[(curIdx + 1) % loopStops.length]?.id;
@@ -2695,7 +2698,7 @@ export function ControlDock({
                     onClick={onOpenMetroMap}
                     className="px-2.5 py-1 rounded-lg text-[11px] font-bold tracking-wide whitespace-nowrap bg-amber-400 text-slate-950 hover:bg-amber-300 cursor-pointer"
                   >
-                    Схема метро (14)
+                    Схема метро (25)
                   </button>
                   {loopStops
                     .filter((s) => s.id !== hud.nearMetroTrain)
@@ -3084,15 +3087,25 @@ export function ControlDock({
                     onClick={onToggleTimeOfDay}
                     className="flex items-center gap-1 px-2.5 py-1.5 rounded-lg text-xs font-medium bg-white/10 text-slate-100 hover:bg-white/20 transition-colors whitespace-nowrap shrink-0 cursor-pointer"
                   >
-                    {timeOfDay === 'dusk' ? (
+                    {timeOfDay === 'morning' ? (
                       <>
-                        <Moon className="w-3.5 h-3.5 shrink-0 text-amber-300" />
-                        <span>Вечер</span>
+                        <Sun className="w-3.5 h-3.5 shrink-0 text-orange-300" />
+                        <span>Утро</span>
                       </>
-                    ) : (
+                    ) : timeOfDay === 'day' ? (
                       <>
                         <Sun className="w-3.5 h-3.5 shrink-0 text-amber-300" />
                         <span>День</span>
+                      </>
+                    ) : timeOfDay === 'night' ? (
+                      <>
+                        <Moon className="w-3.5 h-3.5 shrink-0 text-sky-300" />
+                        <span>Ночь</span>
+                      </>
+                    ) : (
+                      <>
+                        <Moon className="w-3.5 h-3.5 shrink-0 text-amber-300" />
+                        <span>Закат</span>
                       </>
                     )}
                   </button>

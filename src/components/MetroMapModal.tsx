@@ -29,6 +29,17 @@ const STATION_META: Record<
   vokzalna: { name: 'Вокзальна', district: 'Київ-Пасажирський · Інтерсіті+', color: '#ec4899', locId: 'metro_vokzalna' },
   zhuliany: { name: 'Аеропорт Жуляни (IEV)', district: 'Термінал IEV · Посадкові гейти', color: '#0ea5e9', locId: 'metro_zhuliany' },
   boryspil: { name: 'Аеропорт Бориспіль (KBP)', district: 'Термінал KBP · Ангар', color: '#38bdf8', locId: 'metro_boryspil' },
+  obolon: { name: 'Оболонь', district: 'Набережна · Парк «Наталка»', color: '#0ea5e9', locId: 'metro_obolon' },
+  tarasa_shevchenka: { name: 'Тараса Шевченка', district: 'Караоке & Більярд на Подолі', color: '#ec4899', locId: 'metro_tarasa_shevchenka' },
+  teatralna: { name: 'Театральна', district: 'ЦУМ на Хрещатику · Тераса', color: '#ef4444', locId: 'metro_teatralna' },
+  lypky: { name: 'Липки', district: 'Будинок з химерами · Маріїнський', color: '#22c55e', locId: 'metro_lypky' },
+  bessarabska: { name: 'Бессарабська', district: 'Розширений Бессарабський ринок', color: '#dc2626', locId: 'metro_bessarabska' },
+  vydubychi: { name: 'Видубичі', district: 'Ботсад Гришко · Оранжереї', color: '#10b981', locId: 'metro_vydubychi' },
+  ipodrom: { name: 'Іподром', district: 'Парк «Феофанія» · Собор', color: '#3b82f6', locId: 'metro_ipodrom' },
+  osokorky: { name: 'Осокорки', district: 'Лівий берег · Міст Патона', color: '#16a34a', locId: 'metro_osokorky' },
+  vyshgorod: { name: 'Вишгород (ГЕС)', district: 'Київське море · Маяк · Яхти', color: '#0284c7', locId: 'metro_vyshgorod' },
+  troieshchyna: { name: 'Троєщина', district: '50 панельних будинків · ТРЦ РайON', color: '#dc2626', locId: 'metro_troieshchyna' },
+  art_zavod: { name: 'Арт-завод Платформа', district: 'Фудтраки · Графіті · Сцена', color: '#a855f7', locId: 'metro_art_zavod' },
 };
 
 export function MetroMapModal({
@@ -65,7 +76,7 @@ export function MetroMapModal({
             <TrainFront className="w-5 h-5 text-sky-300" />
             <div>
               <h2 className="font-display text-base sm:text-lg font-bold text-white leading-tight">
-                Схема Київського Метро · 14 станцій кільця
+                Схема Київського Метро · 25 станцій кільця
               </h2>
               <p className="text-xs text-slate-300">
                 {currentStation
@@ -124,7 +135,7 @@ export function MetroMapModal({
                 fill="#7dd3fc"
                 fontSize="10.5"
               >
-                14 сполучених станцій
+                25 сполучених станцій
               </text>
 
               {UNIFIED_METRO_LOOP_ORDER.map((stId, i) => {

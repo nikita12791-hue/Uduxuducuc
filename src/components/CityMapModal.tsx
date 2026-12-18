@@ -36,7 +36,18 @@ export function categorizeLandmark(id: LocationId): Exclude<LandmarkCategory, 'a
     id === 'metro_vokzalna' ||
     id === 'metro_zoo' ||
     id === 'metro_zhuliany' ||
-    id === 'metro_boryspil'
+    id === 'metro_boryspil' ||
+    id === 'metro_obolon' ||
+    id === 'metro_tarasa_shevchenka' ||
+    id === 'metro_teatralna' ||
+    id === 'metro_lypky' ||
+    id === 'metro_bessarabska' ||
+    id === 'metro_vydubychi' ||
+    id === 'metro_ipodrom' ||
+    id === 'metro_osokorky' ||
+    id === 'metro_vyshgorod' ||
+    id === 'metro_troieshchyna' ||
+    id === 'metro_art_zavod'
   ) {
     return 'metro';
   }
@@ -53,7 +64,27 @@ export function categorizeLandmark(id: LocationId): Exclude<LandmarkCategory, 'a
     id === 'tuning_garage' ||
     id === 'tv_tower' ||
     id === 'airport_zhuliany' ||
-    id === 'airport_boryspil'
+    id === 'airport_boryspil' ||
+    id === 'obolon' ||
+    id === 'park_natalka' ||
+    id === 'hot_air_balloon' ||
+    id === 'podil_karaoke' ||
+    id === 'tsum' ||
+    id === 'tsum_rooftop' ||
+    id === 'house_chimeras' ||
+    id === 'botanical_garden' ||
+    id === 'feofania' ||
+    id === 'paton_bridge' ||
+    id === 'osokorky' ||
+    id === 'tec_5' ||
+    id === 'podilsk_bridge' ||
+    id === 'troieshchyna' ||
+    id === 'art_zavod' ||
+    id === 'kyiv_sea' ||
+    id === 'mezhyhirya' ||
+    id === 'zamkova_hora' ||
+    id === 'muromets_xpark' ||
+    id === 'mamayeva_sloboda'
   ) {
     return 'new_kyiv';
   }
@@ -137,13 +168,24 @@ const METRO_ANCHORS: Record<string, [number, number]> = {
   vokzalna: [-198, -175],
   zhuliany: [-254, -238],
   boryspil: [262, 237.6],
+  obolon: [47, 496],
+  tarasa_shevchenka: [-92, 306],
+  teatralna: [-62, -242],
+  lypky: [76, -212],
+  bessarabska: [-46, -298],
+  vydubychi: [104, -398],
+  ipodrom: [-162, -424],
+  osokorky: [248, -398],
+  vyshgorod: [120, 586],
+  troieshchyna: [416, 420],
+  art_zavod: [414, 286],
 };
 
-// Map SVG projection (world x: -415..420 -> 0..560, z: -435..595 -> 0..560)
-const MIN_X = -415;
-const MAX_X = 420;
-const MIN_Z = -435;
-const MAX_Z = 595;
+// Map SVG projection (world x: -435..535 -> 0..560, z: -645..840 -> 0..560)
+const MIN_X = -435;
+const MAX_X = 535;
+const MIN_Z = -645;
+const MAX_Z = 840;
 const SVG_W = 560;
 const SVG_H = 560;
 
@@ -293,6 +335,15 @@ export function CityMapModal({
               {renderRect(-260, -210, -188, -142, '#283148', 5)}
               {/* Zoo */}
               {renderRect(-258, 200, -186, 280, '#1e3c2b', 5)}
+              {/* New Mega Expansion Districts */}
+              {renderRect(-410, 610, 220, 840, '#184266', 0)}
+              {renderRect(-360, 608, -180, 768, '#1d3c2d', 5)}
+              {renderRect(248, 336, 516, 584, '#273145', 5)}
+              {renderRect(427, 222, 534, 318, '#36233b', 4)}
+              {renderRect(294, -632, 382, -526, '#3b2c26', 4)}
+              {renderRect(148, 266, 236, 352, '#1f3e3b', 5)}
+              {renderRect(-428, 134, -296, 266, '#323824', 5)}
+              {renderRect(34, 360, 250, 376, '#64748b', 2)}
 
               {/* District Labels */}
               <text x={toSvg(115, -360)[0]} y={toSvg(115, -360)[1]} fill="#38bdf8" fontSize="11" opacity="0.55" fontWeight="700">ДНІПРО</text>
@@ -303,6 +354,12 @@ export function CityMapModal({
               <text x={toSvg(-138, 524)[0]} y={toSvg(-138, 524)[1]} fill="#fde68a" fontSize="10" textAnchor="middle" fontWeight="700">Пагорби</text>
               <text x={toSvg(-330, -270)[0]} y={toSvg(-330, -270)[1]} fill="#7dd3fc" fontSize="9.5" textAnchor="middle" fontWeight="700">Жуляны (IEV)</text>
               <text x={toSvg(340, 188)[0]} y={toSvg(340, 188)[1]} fill="#7dd3fc" fontSize="9.5" textAnchor="middle" fontWeight="700">Бориспіль (KBP)</text>
+              <text x={toSvg(382, 468)[0]} y={toSvg(382, 468)[1]} fill="#fde047" fontSize="10" textAnchor="middle" fontWeight="700">Троєщина</text>
+              <text x={toSvg(480, 274)[0]} y={toSvg(480, 274)[1]} fill="#f472b6" fontSize="8.8" textAnchor="middle" fontWeight="700">Арт-завод</text>
+              <text x={toSvg(40, 735)[0]} y={toSvg(40, 735)[1]} fill="#7dd3fc" fontSize="11" textAnchor="middle" fontWeight="700">КИЇВСЬКЕ МОРЕ</text>
+              <text x={toSvg(-272, 692)[0]} y={toSvg(-272, 692)[1]} fill="#86efac" fontSize="9.5" textAnchor="middle" fontWeight="700">Межигір’я</text>
+              <text x={toSvg(-362, 200)[0]} y={toSvg(-362, 200)[1]} fill="#fcd34d" fontSize="8.8" textAnchor="middle" fontWeight="700">Слобода</text>
+              <text x={toSvg(338, -580)[0]} y={toSvg(338, -580)[1]} fill="#fca5a5" fontSize="9" textAnchor="middle" fontWeight="700">ТЕЦ-5</text>
 
               {/* Main Roads */}
               <g stroke="#3c4c63" strokeWidth="3.2" strokeLinecap="round">
